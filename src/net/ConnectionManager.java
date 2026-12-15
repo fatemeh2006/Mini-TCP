@@ -16,6 +16,10 @@ public class ConnectionManager {
 
     private TransferMode lastMode = TransferMode.GBN;
 
+    private int lastServerIsn = 0;
+
+    private int lastConnectionTimeouts = 0;
+
     public record ServerSession(int clientIsn, FileMetadata metadata, InetAddress clientAddr, int clientPort) {}
 
 
