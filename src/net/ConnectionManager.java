@@ -2,6 +2,7 @@ package net;
 
 import model.FileMetadata;
 import model.IntegrityReport;
+import model.TransferMode;
 
 import java.net.InetAddress;
 import java.util.Random;
@@ -12,6 +13,8 @@ public class ConnectionManager {
     private static final int DEFAULT_CTRL_WINDOW = 65535;
 
     private final Random random = new Random();
+
+    private TransferMode lastMode = TransferMode.GBN;
 
     public record ServerSession(int clientIsn, FileMetadata metadata, InetAddress clientAddr, int clientPort) {}
 
