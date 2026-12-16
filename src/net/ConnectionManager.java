@@ -10,6 +10,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Random;
 
+import java.io.IOException;
+import java.net.PortUnreachableException;
+import java.net.SocketTimeoutException;
+import java.util.function.Predicate;
+
 
 public class ConnectionManager {
     public static final int MAX_RETRIES = 5;
@@ -122,6 +127,63 @@ public class ConnectionManager {
 
     private boolean isReportAck(Packet p) {
         return p.hasFlag(Packet.FLAG_REPORT) && p.hasFlag(Packet.FLAG_ACK);
+    }
+
+
+    private UnreliableChannel.ReceivedDatagram receiveValidOrNull(UnreliableChannel channel, int timeoutMs)
+            throws IOException {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (true) {
+            int remaining = (int) (deadline - System.currentTimeMillis());
+            if (remaining <= 0) return null;
+
+            try {
+                UnreliableChannel.ReceivedDatagram dg = channel.receive(remaining);
+                if (dg == null || !dg.checksumValid()) {
+                    continue;
+                }
+                return dg;
+            } catch (SocketTimeoutException e) {
+                return null;
+            } catch (PortUnreachableException e) {
+                try {
+                    Thread.sleep(Math.max(1, remaining));
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+                return null;
+            }
+        }
+    }
+
+
+    private UnreliableChannel.ReceivedDatagram sendAndWaitFor(
+            UnreliableChannel channel, Packet toSend, InetAddress host, int port,
+            int timeoutMs, Predicate<Packet> expectedResponse, String logLabel) throws Exception {
+
+        for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            channel.send(toSend, host, port, false);
+
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (true) {
+                int remaining = (int) (deadline - System.currentTimeMillis());
+                if (remaining <= 0) break;
+
+                UnreliableChannel.ReceivedDatagram received = receiveValidOrNull(channel, remaining);
+                if (received == null) break;
+
+                if (expectedResponse.test(received.packet())) {
+                    return received;
+                }
+            }
+
+            if (logLabel != null) {
+                this.lastConnectionTimeouts++;
+                System.out.printf("[CONN] Sending %s (attempt %d/%d)... TIMEOUT%s%n",
+                        logLabel, attempt, MAX_RETRIES, (attempt == MAX_RETRIES ? " -> Aborted." : ""));
+            }
+        }
+        throw new IOException("CONNECTION_ERROR");
     }
 
 }
