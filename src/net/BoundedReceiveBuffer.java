@@ -1,27 +1,62 @@
 package net;
 
-/** مالک: [نفر ۱] | فاز ۲ (B1 - سمت Receiver) */
+import java.util.ArrayDeque;
+import java.util.Queue;
+
 public class BoundedReceiveBuffer {
     private final int capacityBytes;
     private final int slowReadDelayMs;
+    private final Queue<byte[]> buffer = new ArrayDeque<>();
+    private int currentSize = 0;
 
     public BoundedReceiveBuffer(int capacityBytes, int slowReadDelayMs) {
         this.capacityBytes = capacityBytes;
         this.slowReadDelayMs = slowReadDelayMs;
     }
 
-    /** TODO [نفر ۱ - فاز ۲ B1]: نوشتن داده بسته در بافر محدود (اگر بسته FLAG_PROBE باشد در فایل نوشته نشود) */
     public synchronized boolean offer(byte[] data) {
-        throw new UnsupportedOperationException("TODO [نفر ۱ - فاز ۲]");
+        if (data == null || data.length == 0) {
+            return true;
+        }
+        if (currentSize + data.length > capacityBytes) {
+            return false;
+        }
+        buffer.offer(data);
+        currentSize += data.length;
+        notifyAll();
+        return true;
     }
 
-    /** TODO [نفر ۱ - فاز ۲ B1]: تخلیه تدریجی از بافر به فایل مقصد در یک ترد پس‌زمینه */
     public synchronized byte[] poll() {
-        throw new UnsupportedOperationException("TODO [نفر ۱ - فاز ۲]");
+        if (slowReadDelayMs > 0) {
+            try {
+                Thread.sleep(slowReadDelayMs);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+
+        if (buffer.isEmpty()) {
+            return null;
+        }
+        byte[] data = buffer.poll();
+        if (data != null) {
+            currentSize -= data.length;
+            notifyAll();
+        }
+        return data;
     }
 
-    /** TODO [نفر ۱ - فاز ۲ B1]: فضای خالی فعلی بافر به بایت برای درج در فیلد window بسته‌های ACK */
     public synchronized int getAvailableBytes() {
-        throw new UnsupportedOperationException("TODO [نفر ۱ - فاز ۲]");
+        return Math.max(0, capacityBytes - currentSize);
+    }
+
+    public synchronized int getCapacityBytes() {
+        return capacityBytes;
+    }
+
+    public synchronized int getCurrentSize() {
+        return currentSize;
     }
 }
