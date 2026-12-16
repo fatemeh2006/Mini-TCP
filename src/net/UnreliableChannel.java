@@ -4,48 +4,122 @@ import model.ChannelConfig;
 import model.Packet;
 
 import java.io.IOException;
+import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.SocketTimeoutException;
+import java.util.Random;
+import java.util.concurrent.*;
 
-/** مالک: [نفر ۱] | فاز ۱ (M2) */
 public class UnreliableChannel {
-    public record ReceivedDatagram(Packet packet, InetAddress senderAddr, int senderPort, boolean checksumValid) {}
+
+    public record ReceivedDatagram(Packet packet, InetAddress senderAddr, int senderPort, boolean checksumValid) {
+    }
 
     private final DatagramSocket socket;
-    private ChannelConfig config;
+    private volatile ChannelConfig config;
+    private final ScheduledExecutorService scheduler;
+    private final Random random;
 
     public UnreliableChannel(DatagramSocket socket, ChannelConfig config) {
         this.socket = socket;
         this.config = config;
+        this.scheduler = Executors.newScheduledThreadPool(4);
+        this.random = new Random();
     }
 
-    public void updateConfig(ChannelConfig config) { this.config = config; }
-    public ChannelConfig getConfig() { return config; }
+    public synchronized void updateConfig(ChannelConfig config) {
+        this.config = config;
+    }
 
-    /**
-     * TODO [نفر ۱]: ارسال بسته روی UDP با اعمال Loss، Corrupt، Delay و Reorder.
-     * - اگر applyDataFaults == true: خطاهای Loss/Corrupt/Reorder و Delay اعمال شوند.
-     * - اگر applyDataFaults == false (پیام کنترلی): فقط Delay اعمال شود.
-     * - Delay و Reorder باید با ScheduledExecutorService غیرمسدودکننده پیاده‌سازی شوند.
-     */
+    public ChannelConfig getConfig() {
+        return config;
+    }
+
     public void send(Packet packet, InetAddress targetAddr, int targetPort, boolean applyDataFaults)
             throws IOException {
-        throw new UnsupportedOperationException("TODO [نفر ۱]");
+
+        byte[] rawBytes = packet.toBytes();
+
+        if (applyDataFaults) {
+
+            if (config.lossRate() > 0 && random.nextDouble() < config.lossRate()) {
+
+                return;
+            }
+
+            if (config.corruptRate() > 0 && random.nextDouble() < config.corruptRate()) {
+                rawBytes = rawBytes.clone();
+                corruptRandomBit(rawBytes);
+            }
+        }
+
+        long delayMs = config.delayMs();
+        if (applyDataFaults && config.reorderRate() > 0 && random.nextDouble() < config.reorderRate()) {
+
+            delayMs += Math.max(50, config.delayMs() + random.nextInt(100));
+        }
+
+        final byte[] bytesToSend = rawBytes;
+        Runnable transmitTask = () -> {
+            try {
+                if (!socket.isClosed()) {
+                    DatagramPacket udpPacket = new DatagramPacket(bytesToSend, bytesToSend.length, targetAddr,
+                            targetPort);
+                    socket.send(udpPacket);
+                }
+            } catch (IOException ignored) {
+
+            }
+        };
+
+        if (delayMs > 0) {
+            scheduler.schedule(transmitTask, delayMs, TimeUnit.MILLISECONDS);
+        } else {
+            transmitTask.run();
+        }
     }
 
-    /** TODO [نفر ۱]: دریافت بسته با تایم‌اوت مشخص و پر کردن فیلد checksumValid */
-    public ReceivedDatagram receive(int timeoutMs) throws SocketTimeoutException, IOException {
-        throw new UnsupportedOperationException("TODO [نفر ۱]");
+    private void corruptRandomBit(byte[] data) {
+        if (data.length == 0)
+            return;
+        int byteIndex = random.nextInt(data.length);
+        int bitIndex = random.nextInt(8);
+        data[byteIndex] = (byte) (data[byteIndex] ^ (1 << bitIndex));
     }
 
-    /** TODO [نفر ۱]: تخلیه تمام بسته‌های منتظر در صف Delay/Reorder پیش از ارسال FIN */
+    public ReceivedDatagram receive(int timeoutMs) throws IOException, SocketTimeoutException {
+        socket.setSoTimeout(timeoutMs);
+
+        byte[] buffer = new byte[Packet.HEADER_SIZE + Packet.DEFAULT_MSS + 128];
+        DatagramPacket udpPacket = new DatagramPacket(buffer, buffer.length);
+
+        socket.receive(udpPacket);
+
+        int length = udpPacket.getLength();
+        boolean valid = ChecksumUtil.verify(buffer, length);
+        Packet packet = Packet.fromBytes(buffer, length);
+
+        return new ReceivedDatagram(packet, udpPacket.getAddress(), udpPacket.getPort(), valid);
+    }
+
     public void flushPending() {
-        throw new UnsupportedOperationException("TODO [نفر ۱]");
+        try {
+
+            scheduler.shutdown();
+            if (!scheduler.awaitTermination(config.delayMs() * 2L + 200, TimeUnit.MILLISECONDS)) {
+                scheduler.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            scheduler.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 
-    /** TODO [نفر ۱]: بستن تمیز ExecutorService در پایان برنامه */
     public void shutdown() {
-        throw new UnsupportedOperationException("TODO [نفر ۱]");
+        try {
+            scheduler.shutdownNow();
+        } catch (Exception ignored) {
+        }
     }
 }

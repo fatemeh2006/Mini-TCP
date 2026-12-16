@@ -1,45 +1,90 @@
 package net;
 
+import model.Packet;
+import java.io.IOException;
 import java.net.InetAddress;
+import java.net.SocketTimeoutException;
 
-/**
- * مالک: [نفر ۱] | فاز ۲ (B1)
- * نکته مهم: این کلاس در فاز ۱ هم در پروژه وجود دارد و با unlimited() همیشه پنجره باز برمی‌گرداند.
- * در فاز ۲ منطق پویا و ارسال Zero Window Probe در همین کلاس تکمیل می‌شود.
- */
 public class FlowController {
+
     private int advertisedRwndBytes;
     private final boolean enabled;
 
-    private FlowController(int initialRwndBytes, boolean enabled) {
-        this.advertisedRwndBytes = initialRwndBytes;
+    private FlowController(int initialRwnd, boolean enabled) {
+        this.advertisedRwndBytes = initialRwnd;
         this.enabled = enabled;
     }
 
-    /** مورد استفاده در فاز ۱ (کنترل جریان غیرفعال، پنجره همیشه بزرگ) */
     public static FlowController unlimited() {
         return new FlowController(Integer.MAX_VALUE, false);
     }
 
-    /** مورد استفاده در فاز ۲ (B1 فعال) */
-    public static FlowController createDynamic(int initialRwndBytes) {
-        return new FlowController(initialRwndBytes, true);
+    public static FlowController createDynamic(int initialRwnd) {
+        return new FlowController(initialRwnd, true);
     }
 
-    public synchronized void updateRwnd(int newRwndBytes) {
-        if (enabled) this.advertisedRwndBytes = Math.max(0, newRwndBytes);
+    public synchronized void updateRwnd(int newRwnd) {
+        if (!enabled)
+            return;
+        this.advertisedRwndBytes = Math.max(0, newRwnd);
     }
 
-    public synchronized int getRwndBytes() { return advertisedRwndBytes; }
-    public synchronized boolean isZeroWindow() { return enabled && advertisedRwndBytes == 0; }
+    public synchronized int getRwndBytes() {
+        return advertisedRwndBytes;
+    }
 
-    /**
-     * TODO [نفر ۱ - فاز ۲ B1]: هنگام صفر شدن rwnd، ارسال دوره‌ای بسته با پرچم FLAG_PROBE
-     * و انتظار تا دریافت ACK با rwnd > 0 (چاپ لاگ‌های [FLOW]).
-     */
-    public void waitForWindowOpen(UnreliableChannel channel, InetAddress host, int port,
-                                  int probeSeqNum, int probeIntervalMs) throws Exception {
-        if (!isZeroWindow()) return;
-        throw new UnsupportedOperationException("TODO [نفر ۱ - فاز ۲]");
+    public synchronized boolean isZeroWindow() {
+        return enabled && advertisedRwndBytes == 0;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void waitForWindowOpen(UnreliableChannel channel, String targetHost, int targetPort,
+            int probeSeqNum, int probeIntervalMs) throws IOException, InterruptedException {
+        if (!isZeroWindow()) {
+            return;
+        }
+
+        System.out.println("[FLOW] Window is zero. Entering Zero-Window Probing mode...");
+
+        InetAddress targetAddress = InetAddress.getByName(targetHost);
+
+        Packet probePacket = new Packet(
+                probeSeqNum,
+                0,
+                (byte) Packet.FLAG_PROBE,
+                0,
+                new byte[0]);
+
+        while (isZeroWindow()) {
+            System.out.println("[FLOW] Sending Zero-Window Probe (seq=" + probeSeqNum + ")...");
+
+            channel.send(probePacket, targetAddress, targetPort, false);
+
+            long waitStart = System.currentTimeMillis();
+            while (System.currentTimeMillis() - waitStart < probeIntervalMs) {
+                int remainingTimeout = (int) (probeIntervalMs - (System.currentTimeMillis() - waitStart));
+                if (remainingTimeout <= 0)
+                    break;
+
+                try {
+                    UnreliableChannel.ReceivedDatagram rd = channel.receive(remainingTimeout);
+                    if (rd != null && rd.packet() != null && rd.checksumValid()) {
+                        Packet ackPkt = rd.packet();
+
+                        updateRwnd(ackPkt.getWindow());
+                        if (!isZeroWindow()) {
+                            System.out.println("[FLOW] Window opened! New rwnd = " + getRwndBytes() + " bytes.");
+                            return;
+                        }
+                    }
+                } catch (SocketTimeoutException e) {
+
+                    break;
+                }
+            }
+        }
     }
 }
