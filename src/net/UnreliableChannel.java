@@ -40,11 +40,11 @@ public class UnreliableChannel {
             throws IOException {
 
         byte[] rawBytes = packet.toBytes();
+        long delayMs = config.delayMs();
 
         if (applyDataFaults) {
 
             if (config.lossRate() > 0 && random.nextDouble() < config.lossRate()) {
-
                 return;
             }
 
@@ -52,12 +52,10 @@ public class UnreliableChannel {
                 rawBytes = rawBytes.clone();
                 corruptRandomBit(rawBytes);
             }
-        }
 
-        long delayMs = config.delayMs();
-        if (applyDataFaults && config.reorderRate() > 0 && random.nextDouble() < config.reorderRate()) {
-
-            delayMs += Math.max(50, config.delayMs() + random.nextInt(100));
+            if (config.reorderRate() > 0 && random.nextDouble() < config.reorderRate()) {
+                delayMs += Math.max(50, config.delayMs() + random.nextInt(100));
+            }
         }
 
         final byte[] bytesToSend = rawBytes;
@@ -69,7 +67,6 @@ public class UnreliableChannel {
                     socket.send(udpPacket);
                 }
             } catch (IOException ignored) {
-
             }
         };
 
@@ -90,22 +87,17 @@ public class UnreliableChannel {
 
     public ReceivedDatagram receive(int timeoutMs) throws IOException, SocketTimeoutException {
         socket.setSoTimeout(timeoutMs);
-
         byte[] buffer = new byte[Packet.HEADER_SIZE + Packet.DEFAULT_MSS + 128];
         DatagramPacket udpPacket = new DatagramPacket(buffer, buffer.length);
-
         socket.receive(udpPacket);
-
         int length = udpPacket.getLength();
         boolean valid = ChecksumUtil.verify(buffer, length);
         Packet packet = Packet.fromBytes(buffer, length);
-
         return new ReceivedDatagram(packet, udpPacket.getAddress(), udpPacket.getPort(), valid);
     }
 
     public void flushPending() {
         try {
-
             scheduler.shutdown();
             if (!scheduler.awaitTermination(config.delayMs() * 2L + 200, TimeUnit.MILLISECONDS)) {
                 scheduler.shutdownNow();
