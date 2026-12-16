@@ -2,6 +2,7 @@ package net;
 
 import model.FileMetadata;
 import model.IntegrityReport;
+import model.Packet;
 import model.TransferMode;
 
 import java.net.InetAddress;
@@ -84,6 +85,43 @@ public class ConnectionManager {
                 Integer.parseInt(parts[1]),
                 parts[2]
         );
+    }
+
+
+    private boolean isPlainSyn(Packet p) {
+        return p.hasFlag(Packet.FLAG_SYN) && !p.hasFlag(Packet.FLAG_ACK);
+    }
+
+    private boolean isSynAck(Packet p) {
+        return p.hasFlag(Packet.FLAG_SYN) && p.hasFlag(Packet.FLAG_ACK);
+    }
+
+    private boolean isPlainAck(Packet p) {
+        return p.hasFlag(Packet.FLAG_ACK)
+                && !p.hasFlag(Packet.FLAG_SYN)
+                && !p.hasFlag(Packet.FLAG_FIN)
+                && !p.hasFlag(Packet.FLAG_META)
+                && !p.hasFlag(Packet.FLAG_REPORT);
+    }
+
+    private boolean isPlainFin(Packet p) {
+        return p.hasFlag(Packet.FLAG_FIN) && !p.hasFlag(Packet.FLAG_ACK);
+    }
+
+    private boolean isMetaRequest(Packet p) {
+        return p.hasFlag(Packet.FLAG_META) && !p.hasFlag(Packet.FLAG_ACK);
+    }
+
+    private boolean isMetaAck(Packet p) {
+        return p.hasFlag(Packet.FLAG_META) && p.hasFlag(Packet.FLAG_ACK);
+    }
+
+    private boolean isReport(Packet p) {
+        return p.hasFlag(Packet.FLAG_REPORT) && !p.hasFlag(Packet.FLAG_ACK);
+    }
+
+    private boolean isReportAck(Packet p) {
+        return p.hasFlag(Packet.FLAG_REPORT) && p.hasFlag(Packet.FLAG_ACK);
     }
 
 }
