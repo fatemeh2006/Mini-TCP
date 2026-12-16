@@ -60,4 +60,15 @@ public class ConnectionManager {
         return text.getBytes(StandardCharsets.UTF_8);
     }
 
+    private FileMetadata parseMetadata(byte[] payload) {
+        String text = new String(payload, StandardCharsets.UTF_8);
+        String[] parts = text.split("\\|", 4);
+        return new FileMetadata(
+                parts[0],
+                Long.parseLong(parts[1]),
+                TransferMode.fromString(parts[2]),
+                Integer.parseInt(parts[3])
+        );
+    }
+
 }
