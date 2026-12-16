@@ -5,6 +5,8 @@ import model.IntegrityReport;
 import model.TransferMode;
 
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Random;
 
 
@@ -19,6 +21,10 @@ public class ConnectionManager {
     private int lastServerIsn = 0;
 
     private int lastConnectionTimeouts = 0;
+    private long lastTimeWaitMs = 0;
+
+    public int getLastConnectionTimeouts() { return lastConnectionTimeouts; }
+    public long getLastTimeWaitMs() { return lastTimeWaitMs; }
 
     public record ServerSession(int clientIsn, FileMetadata metadata, InetAddress clientAddr, int clientPort) {}
 
@@ -47,4 +53,11 @@ public class ConnectionManager {
                                      double currentRtoMs) throws Exception {
         throw new UnsupportedOperationException("");
     }
+
+    private byte[] serializeMetadata(FileMetadata meta) {
+        String baseName = Path.of(meta.fileName()).getFileName().toString();
+        String text = baseName + "|" + meta.fileSizeBytes() + "|" + meta.mode().name() + "|" + meta.returnDelayMs();
+        return text.getBytes(StandardCharsets.UTF_8);
+    }
+
 }
