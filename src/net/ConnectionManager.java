@@ -37,7 +37,37 @@ public class ConnectionManager {
 
     public int clientHandshake(UnreliableChannel channel, InetAddress host, int port,
                                FileMetadata metadata, int initialRtoMs) throws Exception {
-        throw new UnsupportedOperationException("");
+        this.lastMode = metadata.mode();
+        this.lastConnectionTimeouts = 0;
+        int timeoutMs = Math.max(100, initialRtoMs);
+
+        int clientIsn = random.nextInt(100_000) + 1;
+        Packet syn = new Packet(clientIsn, 0, Packet.FLAG_SYN, DEFAULT_CTRL_WINDOW, null);
+
+        UnreliableChannel.ReceivedDatagram synAckDatagram = sendAndWaitFor(
+                channel, syn, host, port, timeoutMs,
+                p -> isSynAck(p) && p.getAckNum() == clientIsn + 1,
+                "SYN"
+        );
+        int serverIsn = synAckDatagram.packet().getSeqNum();
+
+        Packet ack3 = new Packet(clientIsn + 1, serverIsn + 1, Packet.FLAG_ACK, DEFAULT_CTRL_WINDOW, null);
+        channel.send(ack3, host, port, false);
+
+        if (metadata.mode() != TransferMode.RAW) {
+            System.out.println("[CONN] SYN -> SYN-ACK -> ACK (ESTABLISHED)");
+        }
+
+        byte[] metaPayload = serializeMetadata(metadata);
+        Packet metaPacket = new Packet(clientIsn + 1, serverIsn + 1, Packet.FLAG_META, DEFAULT_CTRL_WINDOW, metaPayload);
+
+        sendAndWaitFor(
+                channel, metaPacket, host, port, timeoutMs,
+                this::isMetaAck,
+                null
+        );
+
+        return clientIsn;
     }
 
 
