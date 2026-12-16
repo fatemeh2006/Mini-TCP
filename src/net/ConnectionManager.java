@@ -79,7 +79,79 @@ public class ConnectionManager {
 
     public ServerSession serverAcceptHandshake(UnreliableChannel channel,
                                                UnreliableChannel.ReceivedDatagram synPacket) throws Exception {
-        throw new UnsupportedOperationException("");
+        InetAddress clientAddr = synPacket.senderAddr();
+        int clientPort = synPacket.senderPort();
+        int clientIsn = synPacket.packet().getSeqNum();
+        int serverIsn = random.nextInt(100_000) + 1;
+        this.lastServerIsn = serverIsn;
+
+        Packet synAck = new Packet(serverIsn, clientIsn + 1,
+                (byte) (Packet.FLAG_SYN | Packet.FLAG_ACK), DEFAULT_CTRL_WINDOW, null);
+
+        int timeoutMs = 500;
+        boolean ack3Received = false;
+        Packet metaPacket = null;
+
+        for (int attempt = 1; attempt <= MAX_RETRIES && !ack3Received; attempt++) {
+            channel.send(synAck, clientAddr, clientPort, false);
+
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (true) {
+                int remaining = (int) (deadline - System.currentTimeMillis());
+                if (remaining <= 0) break;
+
+                UnreliableChannel.ReceivedDatagram dg = receiveValidOrNull(channel, remaining);
+                if (dg == null) break;
+
+                Packet p = dg.packet();
+                if (isPlainAck(p) && p.getAckNum() == serverIsn + 1) {
+                    ack3Received = true;
+                    break;
+                } else if (isMetaRequest(p)) {
+                    ack3Received = true;
+                    metaPacket = p;
+                    break;
+                } else if (isPlainSyn(p) && p.getSeqNum() == clientIsn) {
+                    channel.send(synAck, clientAddr, clientPort, false);
+                }
+            }
+        }
+
+        if (!ack3Received) {
+            throw new IOException("CONNECTION_ERROR");
+        }
+
+        if (metaPacket == null) {
+            for (int attempt = 1; attempt <= MAX_RETRIES && metaPacket == null; attempt++) {
+                long deadline = System.currentTimeMillis() + timeoutMs;
+                while (true) {
+                    int remaining = (int) (deadline - System.currentTimeMillis());
+                    if (remaining <= 0) break;
+
+                    UnreliableChannel.ReceivedDatagram dg = receiveValidOrNull(channel, remaining);
+                    if (dg == null) break;
+
+                    Packet p = dg.packet();
+                    if (isMetaRequest(p)) {
+                        metaPacket = p;
+                        break;
+                    } else if (isPlainSyn(p) && p.getSeqNum() == clientIsn) {
+                        channel.send(synAck, clientAddr, clientPort, false);
+                    }
+                }
+            }
+        }
+
+        if (metaPacket == null) {
+            throw new IOException("CONNECTION_ERROR");
+        }
+
+        FileMetadata metadata = parseMetadata(metaPacket.getPayload());
+        Packet metaAck = new Packet(serverIsn + 1, clientIsn + 1,
+                (byte) (Packet.FLAG_META | Packet.FLAG_ACK), DEFAULT_CTRL_WINDOW, null);
+        channel.send(metaAck, clientAddr, clientPort, false);
+
+        return new ServerSession(clientIsn, metadata, clientAddr, clientPort);
     }
 
 
