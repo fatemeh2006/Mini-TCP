@@ -1,18 +1,41 @@
 package congestion;
 
-/** قرارداد مشترک بین TcpRenoController (فاز ۱) و TcpTahoeController (فاز ۲) */
+import java.util.List;
+
 public interface CongestionController {
-    enum State { SLOW_START, CONGESTION_AVOIDANCE, FAST_RECOVERY }
 
-    int getCwndBytes();
-    int getSsthreshBytes();
-    int getCwndPackets(); // max(1, cwndBytes / Packet.DEFAULT_MSS)
-    State getState();
+    enum State {
+        SLOW_START,
+        CONGESTION_AVOIDANCE,
+        FAST_RECOVERY
+    }
 
-    void onNewAck(int ackedBytes);
+    enum Event {
+        INIT,
+        NEW_ACK,
+        DUP_ACK,
+        TRIPLE_DUP_ACK,
+        TIMEOUT
+    }
+
+    record CwndSample(long timeMs, double cwnd, double ssthresh, State state, Event event) {}
+
+    void onNewAck();
+
+    boolean onDupAck();
+
     void onTripleDupAck();
-    void onAdditionalDupAck();
     void onTimeout();
 
-    String getAlgorithmName(); // "Reno" یا "Tahoe"
+    double getCwnd();
+
+    double getSsthresh();
+
+    int getWindowSize();
+
+    State getState();
+
+    List<CwndSample> getHistory();
+
+    void reset();
 }

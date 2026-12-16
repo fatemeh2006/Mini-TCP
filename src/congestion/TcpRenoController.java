@@ -1,52 +1,136 @@
 package congestion;
 
-import model.Packet;
+import java.util.ArrayList;
+import java.util.List;
 
-/** مالک: [نفر ۳] | فاز ۱ (M6 - تست‌های T7, T8) */
 public class TcpRenoController implements CongestionController {
-    protected final int mss;
-    protected double cwndBytes;
-    protected int ssthreshBytes;
-    protected State state;
+
+    public static final double DEFAULT_INITIAL_SSTHRESH = 16.0;
+
+    private final double initialSsthresh;
+    private double cwnd;
+    private double ssthresh;
+    private int dupAckCount;
+    private State state;
+
+    private long startTimeMs;
+    private final List<CwndSample> history = new ArrayList<>();
 
     public TcpRenoController() {
-        this(Packet.DEFAULT_MSS, 16 * Packet.DEFAULT_MSS);
+        this(DEFAULT_INITIAL_SSTHRESH);
     }
 
-    public TcpRenoController(int mss, int initialSsthreshBytes) {
-        this.mss = mss;
-        this.cwndBytes = mss;
-        this.ssthreshBytes = initialSsthreshBytes;
+    public TcpRenoController(double initialSsthresh) {
+        this.initialSsthresh = Math.max(2.0, initialSsthresh);
+        reset();
+    }
+
+    @Override
+    public synchronized void reset() {
+        this.cwnd = 1.0;
+        this.ssthresh = this.initialSsthresh;
+        this.dupAckCount = 0;
         this.state = State.SLOW_START;
+        this.startTimeMs = System.currentTimeMillis();
+        this.history.clear();
+        recordSample(Event.INIT);
     }
 
-    @Override public int getCwndBytes() { return (int) cwndBytes; }
-    @Override public int getSsthreshBytes() { return ssthreshBytes; }
-    @Override public int getCwndPackets() { return Math.max(1, (int) (cwndBytes / mss)); }
-    @Override public State getState() { return state; }
-    @Override public String getAlgorithmName() { return "Reno"; }
-
-    /** TODO [نفر ۳]: Slow Start (cwnd += MSS)، CA (cwnd += MSS*MSS/cwnd)، خروج از Fast Recovery (cwnd = ssthresh) */
     @Override
-    public void onNewAck(int ackedBytes) {
-        throw new UnsupportedOperationException("TODO [نفر ۳]");
+    public synchronized void onNewAck() {
+        switch (state) {
+            case SLOW_START -> {
+                cwnd += 1.0;
+                dupAckCount = 0;
+                if (cwnd >= ssthresh) {
+                    state = State.CONGESTION_AVOIDANCE;
+                }
+            }
+            case CONGESTION_AVOIDANCE -> {
+                cwnd += 1.0 / cwnd;
+                dupAckCount = 0;
+            }
+            case FAST_RECOVERY -> {
+                cwnd = ssthresh;
+                dupAckCount = 0;
+                state = State.CONGESTION_AVOIDANCE;
+            }
+        }
+        recordSample(Event.NEW_ACK);
     }
 
-    /** TODO [نفر ۳]: ssthresh = max(cwnd/2, MSS)، cwnd = ssthresh + 3*MSS، ورود به FAST_RECOVERY */
     @Override
-    public void onTripleDupAck() {
-        throw new UnsupportedOperationException("TODO [نفر ۳]");
+    public synchronized boolean onDupAck() {
+        if (state == State.FAST_RECOVERY) {
+            cwnd += 1.0;
+            dupAckCount++;
+            recordSample(Event.DUP_ACK);
+            return false;
+        }
+
+        dupAckCount++;
+        if (dupAckCount == 3) {
+            enterFastRecovery();
+            return true;
+        }
+        return false;
     }
 
-    /** TODO [نفر ۳]: در حالت FAST_RECOVERY مقدار cwnd += MSS */
     @Override
-    public void onAdditionalDupAck() {
-        throw new UnsupportedOperationException("TODO [نفر ۳]");
+    public synchronized void onTripleDupAck() {
+        if (state != State.FAST_RECOVERY) {
+            enterFastRecovery();
+        }
     }
 
-    /** TODO [نفر ۳]: ssthresh = max(cwnd/2, MSS)، cwnd = 1*MSS، بازگشت به SLOW_START */
     @Override
-    public void onTimeout() {
-        throw new UnsupportedOperationException("TODO [نفر ۳]");
+    public synchronized void onTimeout() {
+        ssthresh = Math.max(2.0, cwnd / 2.0);
+        cwnd = 1.0;
+        dupAckCount = 0;
+        state = State.SLOW_START;
+        recordSample(Event.TIMEOUT);
+    }
+
+    private void enterFastRecovery() {
+        ssthresh = Math.max(2.0, cwnd / 2.0);
+        cwnd = ssthresh + 3.0;
+        dupAckCount = 3;
+        state = State.FAST_RECOVERY;
+        recordSample(Event.TRIPLE_DUP_ACK);
+    }
+
+    private void recordSample(Event event) {
+        long elapsedMs = Math.max(0L, System.currentTimeMillis() - startTimeMs);
+        history.add(new CwndSample(elapsedMs, cwnd, ssthresh, state, event));
+    }
+
+    @Override
+    public synchronized double getCwnd() {
+        return cwnd;
+    }
+
+    @Override
+    public synchronized double getSsthresh() {
+        return ssthresh;
+    }
+
+    @Override
+    public synchronized int getWindowSize() {
+        return Math.max(1, (int) Math.floor(cwnd));
+    }
+
+    public synchronized int getEffectiveWindow(int rwndPackets) {
+        return Math.max(1, Math.min(getWindowSize(), Math.max(1, rwndPackets)));
+    }
+
+    @Override
+    public synchronized State getState() {
+        return state;
+    }
+
+    @Override
+    public synchronized List<CwndSample> getHistory() {
+        return new ArrayList<>(history);
     }
 }

@@ -40,7 +40,6 @@ public class ConnectionManager {
         this.lastMode = metadata.mode();
         this.lastConnectionTimeouts = 0;
         int timeoutMs = Math.max(100, initialRtoMs);
-
         int clientIsn = random.nextInt(100_000) + 1;
         Packet syn = new Packet(clientIsn, 0, Packet.FLAG_SYN, DEFAULT_CTRL_WINDOW, null);
 
