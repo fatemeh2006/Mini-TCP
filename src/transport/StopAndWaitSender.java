@@ -17,16 +17,10 @@ import java.nio.file.Path;
 public class StopAndWaitSender implements TransferStrategy {
 
     @Override
-    public int sendFile(Path filePath,
-            int firstDataSeqNum,
-            UnreliableChannel channel,
-            InetAddress receiverHost,
-            int receiverPort,
-            RttEstimator rttEstimator,
-            CongestionController cc,
-            FlowController flowController,
-            TransferStats stats,
-            MetricsListener listener) throws Exception {
+    public int sendFile(Path filePath, int firstDataSeqNum, UnreliableChannel channel,
+            InetAddress receiverHost, int receiverPort, RttEstimator rttEstimator,
+            CongestionController cc, FlowController flowController,
+            TransferStats stats, MetricsListener listener) throws Exception {
 
         int seqNum = firstDataSeqNum;
         byte[] buffer = new byte[Packet.DEFAULT_MSS];
@@ -35,6 +29,11 @@ public class StopAndWaitSender implements TransferStrategy {
             int bytesRead;
 
             while ((bytesRead = in.read(buffer)) != -1) {
+                
+                if (flowController != null && flowController.isZeroWindow()) {
+                    flowController.waitForWindowOpen(channel, receiverHost.getHostAddress(), receiverPort, seqNum, 1000);
+                }
+
                 byte[] payload;
                 if (bytesRead == buffer.length) {
                     payload = buffer.clone();
@@ -52,7 +51,6 @@ public class StopAndWaitSender implements TransferStrategy {
                     int rto = (rttEstimator != null) ? (int) rttEstimator.getRtoMs() : 500;
                     long sendTime = System.currentTimeMillis();
 
-                    
                     channel.send(packet, receiverHost, receiverPort, true);
 
                     if (stats != null) {
@@ -63,7 +61,6 @@ public class StopAndWaitSender implements TransferStrategy {
                     }
 
                     try {
-                        
                         ReceivedDatagram datagram = channel.receive(rto);
 
                         if (datagram != null && datagram.checksumValid()) {
@@ -73,7 +70,12 @@ public class StopAndWaitSender implements TransferStrategy {
                             if (isAck && ackPacket.getAckNum() == seqNum) {
                                 acked = true;
 
-                                
+                             
+                                if (flowController != null) {
+                                    flowController.updateRwnd(ackPacket.getWindow());
+                                }
+
+                              
                                 if (!isRetransmission && rttEstimator != null) {
                                     double sampleRtt = (double) (System.currentTimeMillis() - sendTime);
                                     rttEstimator.recordSample(sampleRtt);
@@ -83,6 +85,9 @@ public class StopAndWaitSender implements TransferStrategy {
                     } catch (SocketTimeoutException e) {
                         if (stats != null) {
                             stats.timeouts++;
+                        }
+                        if (rttEstimator != null) {
+                            rttEstimator.onTimeout();
                         }
                         isRetransmission = true;
                     }
