@@ -71,11 +71,6 @@ public class ConnectionManager {
     }
 
 
-    public IntegrityReport clientTeardown(UnreliableChannel channel, InetAddress host, int port,
-                                          int nextSeqNum, double currentRtoMs) throws Exception {
-        throw new UnsupportedOperationException("");
-    }
-
 
     public ServerSession serverAcceptHandshake(UnreliableChannel channel,
                                                UnreliableChannel.ReceivedDatagram synPacket) throws Exception {
@@ -155,11 +150,164 @@ public class ConnectionManager {
     }
 
 
+    public IntegrityReport clientTeardown(UnreliableChannel channel, InetAddress host, int port,
+                                          int nextSeqNum, double currentRtoMs) throws Exception {
+        int timeoutMs = Math.max(200, (int) Math.ceil(currentRtoMs));
+        Packet fin = new Packet(nextSeqNum, 0, Packet.FLAG_FIN, DEFAULT_CTRL_WINDOW, null);
+
+        boolean finAcked = false;
+        IntegrityReport report = null;
+        Integer serverFinSeq = null;
+
+        for (int attempt = 1; attempt <= MAX_RETRIES && report == null; attempt++) {
+            if (!finAcked) {
+                channel.send(fin, host, port, false);
+            }
+
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (report == null) {
+                int remaining = (int) (deadline - System.currentTimeMillis());
+                if (remaining <= 0) break;
+
+                UnreliableChannel.ReceivedDatagram dg = receiveValidOrNull(channel, remaining);
+                if (dg == null) break;
+
+                Packet p = dg.packet();
+                if (isPlainAck(p) && p.getAckNum() == nextSeqNum + 1) {
+                    finAcked = true;
+                } else if (isReport(p)) {
+                    finAcked = true;
+                    report = parseReport(p.getPayload());
+                    Packet reportAck = new Packet(nextSeqNum + 1, p.getSeqNum() + 1,
+                            (byte) (Packet.FLAG_REPORT | Packet.FLAG_ACK), DEFAULT_CTRL_WINDOW, null);
+                    channel.send(reportAck, host, port, false);
+                } else if (isPlainFin(p)) {
+                    serverFinSeq = p.getSeqNum();
+                }
+            }
+        }
+
+        if (report == null) {
+            throw new IOException("CONNECTION_ERROR");
+        }
+
+        Packet reportAckReuse = new Packet(nextSeqNum + 1, 0,
+                (byte) (Packet.FLAG_REPORT | Packet.FLAG_ACK), DEFAULT_CTRL_WINDOW, null);
+
+        for (int attempt = 1; attempt <= MAX_RETRIES && serverFinSeq == null; attempt++) {
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (serverFinSeq == null) {
+                int remaining = (int) (deadline - System.currentTimeMillis());
+                if (remaining <= 0) break;
+
+                UnreliableChannel.ReceivedDatagram dg = receiveValidOrNull(channel, remaining);
+                if (dg == null) break;
+
+                Packet p = dg.packet();
+                if (isPlainFin(p)) {
+                    serverFinSeq = p.getSeqNum();
+                } else if (isReport(p)) {
+                    channel.send(reportAckReuse, host, port, false);
+                }
+            }
+        }
+
+        if (serverFinSeq == null) {
+            throw new IOException("CONNECTION_ERROR");
+        }
+
+        Packet finalAck = new Packet(nextSeqNum + 1, serverFinSeq + 1, Packet.FLAG_ACK, DEFAULT_CTRL_WINDOW, null);
+        channel.send(finalAck, host, port, false);
+
+        long timeWaitStart = System.currentTimeMillis();
+        long waitDurationMs = (lastMode == TransferMode.RAW)
+                ? 0L
+                : Math.max(50L, (long) Math.ceil(2.0 * currentRtoMs));
+
+        if (waitDurationMs > 0) {
+            long endTime = timeWaitStart + waitDurationMs;
+            while (true) {
+                int remaining = (int) (endTime - System.currentTimeMillis());
+                if (remaining <= 0) break;
+
+                UnreliableChannel.ReceivedDatagram dg = receiveValidOrNull(channel, remaining);
+                if (dg == null) break;
+
+                Packet p = dg.packet();
+                if (isPlainFin(p)) {
+                    channel.send(finalAck, host, port, false);
+                } else if (isReport(p)) {
+                    channel.send(reportAckReuse, host, port, false);
+                }
+            }
+        }
+        this.lastTimeWaitMs = System.currentTimeMillis() - timeWaitStart;
+
+        if (lastMode != TransferMode.RAW) {
+            System.out.println("[CONN] FIN -> ACK -> FIN -> ACK (TIME_WAIT -> CLOSED)");
+        }
+
+        return report;
+    }
+
     public void serverHandleTeardown(UnreliableChannel channel,
                                      UnreliableChannel.ReceivedDatagram finPacket,
                                      IntegrityReport report,
                                      double currentRtoMs) throws Exception {
-        throw new UnsupportedOperationException("");
+        InetAddress clientAddr = finPacket.senderAddr();
+        int clientPort = finPacket.senderPort();
+        int clientFinSeq = finPacket.packet().getSeqNum();
+        int serverFinSeq = this.lastServerIsn + 1;
+        int timeoutMs = Math.max(200, (int) Math.ceil(currentRtoMs));
+
+        Packet finAck = new Packet(serverFinSeq, clientFinSeq + 1, Packet.FLAG_ACK, DEFAULT_CTRL_WINDOW, null);
+        channel.send(finAck, clientAddr, clientPort, false);
+
+        Packet reportPacket = new Packet(serverFinSeq, clientFinSeq + 1,
+                Packet.FLAG_REPORT, DEFAULT_CTRL_WINDOW, serializeReport(report));
+
+        boolean reportAcked = false;
+        for (int attempt = 1; attempt <= MAX_RETRIES && !reportAcked; attempt++) {
+            channel.send(reportPacket, clientAddr, clientPort, false);
+
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (!reportAcked) {
+                int remaining = (int) (deadline - System.currentTimeMillis());
+                if (remaining <= 0) break;
+
+                UnreliableChannel.ReceivedDatagram dg = receiveValidOrNull(channel, remaining);
+                if (dg == null) break;
+
+                Packet p = dg.packet();
+                if (isReportAck(p)) {
+                    reportAcked = true;
+                } else if (isPlainFin(p)) {
+                    channel.send(finAck, clientAddr, clientPort, false);
+                }
+            }
+        }
+
+        Packet serverFin = new Packet(serverFinSeq, clientFinSeq + 1, Packet.FLAG_FIN, DEFAULT_CTRL_WINDOW, null);
+
+        for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            channel.send(serverFin, clientAddr, clientPort, false);
+
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (true) {
+                int remaining = (int) (deadline - System.currentTimeMillis());
+                if (remaining <= 0) break;
+
+                UnreliableChannel.ReceivedDatagram dg = receiveValidOrNull(channel, remaining);
+                if (dg == null) break;
+
+                Packet p = dg.packet();
+                if (isPlainAck(p) && p.getAckNum() == serverFinSeq + 1) {
+                    return;
+                } else if (isPlainFin(p)) {
+                    channel.send(finAck, clientAddr, clientPort, false);
+                }
+            }
+        }
     }
 
     private byte[] serializeMetadata(FileMetadata meta) {
