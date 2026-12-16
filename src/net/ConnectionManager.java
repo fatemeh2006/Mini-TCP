@@ -71,4 +71,19 @@ public class ConnectionManager {
         );
     }
 
+    private byte[] serializeReport(IntegrityReport report) {
+        String text = report.receivedBytes() + "|" + report.missingPackets() + "|" + report.sha256Hex();
+        return text.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private IntegrityReport parseReport(byte[] payload) {
+        String text = new String(payload, StandardCharsets.UTF_8);
+        String[] parts = text.split("\\|", 3);
+        return new IntegrityReport(
+                Long.parseLong(parts[0]),
+                Integer.parseInt(parts[1]),
+                parts[2]
+        );
+    }
+
 }
