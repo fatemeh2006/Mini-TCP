@@ -388,18 +388,10 @@ public class ConnectionManager {
 
             try {
                 UnreliableChannel.ReceivedDatagram dg = channel.receive(remaining);
-                if (dg == null || !dg.checksumValid()) {
-                    continue;
+                if (dg != null && dg.checksumValid()) {
+                    return dg;
                 }
-                return dg;
-            } catch (SocketTimeoutException e) {
-                return null;
-            } catch (PortUnreachableException e) {
-                try {
-                    Thread.sleep(Math.max(1, remaining));
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                }
+            } catch (SocketTimeoutException | PortUnreachableException e) {
                 return null;
             }
         }
