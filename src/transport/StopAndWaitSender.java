@@ -1,102 +1,126 @@
 package transport;
 
+import congestion.CongestionController;
 import model.Packet;
+import model.TransferMode;
 import model.TransferStats;
 import net.FlowController;
 import net.UnreliableChannel;
-import net.UnreliableChannel.ReceivedDatagram;
-import congestion.CongestionController;
 import ui.MetricsListener;
 
 import java.io.InputStream;
 import java.net.InetAddress;
-import java.net.SocketTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 public class StopAndWaitSender implements TransferStrategy {
 
     @Override
-    public int sendFile(Path filePath, int firstDataSeqNum, UnreliableChannel channel,
-            InetAddress receiverHost, int receiverPort, RttEstimator rttEstimator,
-            CongestionController cc, FlowController flowController,
-            TransferStats stats, MetricsListener listener) throws Exception {
+    public int sendFile(
+            Path filePath,
+            int firstDataSeqNum,
+            UnreliableChannel channel,
+            InetAddress receiverHost,
+            int receiverPort,
+            RttEstimator rttEstimator,
+            CongestionController cc,
+            FlowController flowController,
+            TransferStats stats,
+            MetricsListener listener
+    ) throws Exception {
 
-        int seqNum = firstDataSeqNum;
-        byte[] buffer = new byte[Packet.DEFAULT_MSS];
+        long fileSizeBytes = Files.size(filePath);
+        String fileName = filePath.getFileName().toString();
+        
+        long startTimeNs = System.nanoTime();
+        int currentSeq = firstDataSeqNum;
+        int packetsSent = 0;
+        int retransmissions = 0;
+        int timeouts = 0;
 
         try (InputStream in = Files.newInputStream(filePath)) {
+            byte[] buffer = new byte[Packet.DEFAULT_MSS];
             int bytesRead;
 
             while ((bytesRead = in.read(buffer)) != -1) {
+                byte[] chunk = (bytesRead == buffer.length) ? buffer : Arrays.copyOf(buffer, bytesRead);
                 
-                if (flowController != null && flowController.isZeroWindow()) {
-                    flowController.waitForWindowOpen(channel, receiverHost.getHostAddress(), receiverPort, seqNum, 1000);
-                }
+                int advertisedWindow = (flowController != null) ? flowController.getRwndBytes() : 64;
 
-                byte[] payload;
-                if (bytesRead == buffer.length) {
-                    payload = buffer.clone();
-                } else {
-                    payload = new byte[bytesRead];
-                    System.arraycopy(buffer, 0, payload, 0, bytesRead);
-                }
-
-                Packet packet = new Packet(seqNum, 0, Packet.FLAG_DATA, 0, payload);
+                Packet dataPkt = new Packet(
+                        currentSeq,
+                        0,
+                        Packet.FLAG_DATA,
+                        advertisedWindow,
+                        chunk
+                );
 
                 boolean acked = false;
-                boolean isRetransmission = false;
-
                 while (!acked) {
-                    int rto = (rttEstimator != null) ? (int) rttEstimator.getRtoMs() : 500;
-                    long sendTime = System.currentTimeMillis();
-
-                    channel.send(packet, receiverHost, receiverPort, true);
-
-                    if (stats != null) {
-                        stats.packetsSent++;
-                        if (isRetransmission) {
-                            stats.retransmissions++;
-                        }
+                    channel.send(dataPkt, receiverHost, receiverPort, true);
+                    packetsSent++;
+                    if (listener != null) {
+                        listener.onPacketSent(currentSeq, chunk.length);
                     }
 
+                    int timeoutMs = (rttEstimator != null) ? Math.max((int) rttEstimator.getRtoMs(), 200) : 1000;
+                    long sendTimeNs = System.nanoTime();
+
                     try {
-                        ReceivedDatagram datagram = channel.receive(rto);
+                        UnreliableChannel.ReceivedDatagram rcvd = channel.receive(timeoutMs);
 
-                        if (datagram != null && datagram.checksumValid()) {
-                            Packet ackPacket = datagram.packet();
-                            boolean isAck = (ackPacket.getFlags() & Packet.FLAG_ACK) != 0;
-
-                            if (isAck && ackPacket.getAckNum() == seqNum) {
+                        if (rcvd != null && rcvd.checksumValid()) {
+                            Packet ackPkt = rcvd.packet();
+                            if (ackPkt.hasFlag(Packet.FLAG_ACK) && ackPkt.getAckNum() == currentSeq + 1) {
                                 acked = true;
-
-                             
-                                if (flowController != null) {
-                                    flowController.updateRwnd(ackPacket.getWindow());
+                                if (rttEstimator != null) {
+                                    double sampleRttMs = (System.nanoTime() - sendTimeNs) / 1_000_000.0;
+                                    rttEstimator.recordSample(sampleRttMs);
+                                    if (listener != null) {
+                                        listener.onRttSample(sampleRttMs, rttEstimator.getEstRttMs(), (double) rttEstimator.getRtoMs());
+                                    }
                                 }
-
-                              
-                                if (!isRetransmission && rttEstimator != null) {
-                                    double sampleRtt = (double) (System.currentTimeMillis() - sendTime);
-                                    rttEstimator.recordSample(sampleRtt);
+                                if (listener != null) {
+                                    listener.onPacketAcked(ackPkt.getAckNum());
                                 }
                             }
                         }
-                    } catch (SocketTimeoutException e) {
-                        if (stats != null) {
-                            stats.timeouts++;
-                        }
+                    } catch (Exception e) {
+                        timeouts++;
+                        retransmissions++;
                         if (rttEstimator != null) {
                             rttEstimator.onTimeout();
                         }
-                        isRetransmission = true;
+                        if (listener != null) {
+                            listener.onPacketLoss(currentSeq, "Timeout (Stop-and-Wait)");
+                        }
                     }
                 }
-
-                seqNum++;
+                currentSeq++;
             }
         }
 
-        return seqNum;
+        long totalTimeNs = System.nanoTime() - startTimeNs;
+        double completionSec = totalTimeNs / 1_000_000_000.0;
+
+        if (stats != null) {
+            stats.mode = TransferMode.STOP_AND_WAIT;
+            stats.status = TransferStats.Status.OK;
+            stats.fileName = fileName;
+            stats.fileSizeBytes = fileSizeBytes;
+            stats.packetsSent = packetsSent;
+            stats.retransmissions = retransmissions;
+            stats.timeouts = timeouts;
+            stats.completionTimeSec = completionSec;
+            stats.throughputKiBs = completionSec > 0 ? (fileSizeBytes / 1024.0) / completionSec : 0.0;
+            stats.goodputKiBs = stats.throughputKiBs;
+            if (rttEstimator != null) {
+                stats.finalEstRttMs = rttEstimator.getEstRttMs();
+                stats.finalRtoMs = (double) rttEstimator.getRtoMs();
+            }
+        }
+
+        return currentSeq;
     }
 }

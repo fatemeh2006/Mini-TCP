@@ -11,6 +11,24 @@ public class ReorderBuffer {
     }
 
     public int getRcvBase() { return rcvBase; }
+    
+    /**
+     * Check if sequence number is within the receive window
+     */
+    public boolean isInWindow(int seqNum) {
+        // TODO: Implement window check based on window size
+        // For now, accepting any seqNum >= rcvBase
+        return seqNum >= rcvBase;
+    }
+    
+    /**
+     * Check if sequence number has already been received (duplicate)
+     */
+    public boolean isDuplicate(int seqNum) {
+        // TODO: Implement duplicate detection
+        // For now, returning false (no duplicates tracked yet)
+        return false;
+    }
 
     /**
      * TODO [نفر ۲ - فاز ۲ B2]:

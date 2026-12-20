@@ -1,8 +1,5 @@
 package net;
 
-import model.Packet;
-import java.nio.ByteBuffer;
-
 public class ChecksumUtil {
 
     public static int compute(byte[] packetBytes, int length) {
@@ -10,37 +7,45 @@ public class ChecksumUtil {
             return 0;
         }
 
-        long sum = 0;
+        int sum = 0;
         int i = 0;
 
         while (i < length) {
+            int byte1;
+            int byte2;
 
-            int b1 = (i == 15 && i < Packet.HEADER_SIZE) ? 0 : (packetBytes[i] & 0xFF);
-            int b2 = 0;
-            if (i + 1 < length) {
-                b2 = ((i + 1) == 16 && (i + 1) < Packet.HEADER_SIZE) ? 0 : (packetBytes[i + 1] & 0xFF);
+            if (i == 15) {
+                byte1 = 0;
+                byte2 = 0;
+            } else if (i + 1 == 15) {
+                byte1 = packetBytes[i] & 0xFF;
+                byte2 = 0;
+            } else {
+                byte1 = packetBytes[i] & 0xFF;
+                byte2 = (i + 1 < length) ? (packetBytes[i + 1] & 0xFF) : 0;
             }
 
-            int word16 = (b1 << 8) | b2;
-            sum += word16;
+            int word = (byte1 << 8) | byte2;
+            sum += word;
 
             while ((sum >> 16) > 0) {
                 sum = (sum & 0xFFFF) + (sum >> 16);
             }
+
             i += 2;
         }
 
-        return (int) ((~sum) & 0xFFFF);
-
+        return (~sum) & 0xFFFF;
     }
 
     public static boolean verify(byte[] packetBytes, int length) {
-        if (packetBytes == null || length < Packet.HEADER_SIZE) {
+        if (packetBytes == null || length < 17) {
             return false;
         }
 
-        int expectedChecksum = compute(packetBytes, length);
         int actualChecksum = ((packetBytes[15] & 0xFF) << 8) | (packetBytes[16] & 0xFF);
-        return expectedChecksum == actualChecksum;
+        int computedChecksum = compute(packetBytes, length);
+
+        return actualChecksum == computedChecksum;
     }
 }
