@@ -18,17 +18,35 @@ public class UnreliableChannel {
     public record ReceivedDatagram(Packet packet, InetAddress senderAddr, int senderPort, boolean checksumValid) {
     }
 
+    private static final long REORDER_HOLD_MS = 15;
+
     private final DatagramSocket socket;
     private volatile ChannelConfig config;
-    private final ScheduledExecutorService scheduler;
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private final List<ScheduledFuture<?>> pendingTasks = new CopyOnWriteArrayList<>();
     private final Random random;
 
+    private Runnable held;
+    private int heldSeq;
+
+    private volatile int seqBase = 0;
+    private volatile int dataAttempts = 0;
+    private volatile long dataBytes = 0;
+    private volatile long firstDataNanos = 0;
+
     public UnreliableChannel(DatagramSocket socket, ChannelConfig config) {
+        this(socket, config, new Random());
+    }
+
+    public UnreliableChannel(DatagramSocket socket, ChannelConfig config, Random random) {
         this.socket = socket;
         this.config = config;
-        this.scheduler = Executors.newScheduledThreadPool(4);
-        this.random = new Random();
+        this.random = random;
+        try {
+            socket.setReceiveBufferSize(4 << 20);
+            socket.setSendBufferSize(4 << 20);
+        } catch (IOException ignored) {
+        }
     }
 
     public synchronized void updateConfig(ChannelConfig config) {
@@ -39,48 +57,78 @@ public class UnreliableChannel {
         return config;
     }
 
-    public void send(Packet packet, InetAddress targetAddr, int targetPort, boolean applyDataFaults)
+    public void setSeqBase(int seqBase) { this.seqBase = seqBase; }
+    public int getDataAttempts() { return dataAttempts; }
+    public long getDataBytes() { return dataBytes; }
+    public long getFirstDataNanos() { return firstDataNanos; }
+
+    public synchronized void send(Packet packet, InetAddress targetAddr, int targetPort, boolean applyDataFaults)
             throws IOException {
 
         byte[] rawBytes = packet.toBytes();
         long delayMs = Math.max(0L, config.delayMs());
+        int seq = packet.getSeqNum() - seqBase;
+        boolean reorder = false;
 
         if (applyDataFaults) {
+            if (firstDataNanos == 0) firstDataNanos = System.nanoTime();
+            dataAttempts++;
+            dataBytes += packet.getPayload().length;
+
             if (config.lossRate() > 0 && random.nextDouble() < config.lossRate()) {
-                System.out.println("[LOSS] Seq #" + packet.getSeqNum() + " dropped by channel");
+                System.out.println("[LOSS] Seq #" + seq + " dropped by channel");
                 return;
             }
-
             if (config.corruptRate() > 0 && random.nextDouble() < config.corruptRate()) {
-                rawBytes = rawBytes.clone();
                 corruptRandomBit(rawBytes);
-                System.out.println("[CORRUPT] Seq #" + packet.getSeqNum() + " bit flipped by channel");
+                System.out.println("[CORRUPT] Seq #" + seq + " bit flipped by channel");
             }
-
-            if (config.reorderRate() > 0 && random.nextDouble() < config.reorderRate()) {
-                long extra = 40L + random.nextInt(80);
-                delayMs = (delayMs > 0 ? delayMs : 10L) + extra;
-            }
+            reorder = config.reorderRate() > 0 && random.nextDouble() < config.reorderRate();
         }
 
         final byte[] bytesToSend = rawBytes;
-        Runnable transmitTask = () -> {
+        final long delay = delayMs;
+        Runnable transmit = () -> dispatch(bytesToSend, targetAddr, targetPort, delay);
+
+        if (reorder && held == null) {
+            held = transmit;
+            heldSeq = seq;
+            final Runnable mine = transmit;
+            scheduler.schedule(() -> releaseHeld(mine), REORDER_HOLD_MS, TimeUnit.MILLISECONDS);
+            return;
+        }
+
+        transmit.run();
+        if (applyDataFaults && held != null) {
+            System.out.println("[REORDER] Seq #" + heldSeq + " delayed behind Seq #" + seq);
+            Runnable h = held;
+            held = null;
+            h.run();
+        }
+    }
+
+    private synchronized void releaseHeld(Runnable expected) {
+        if (held != null && (expected == null || held == expected)) {
+            Runnable h = held;
+            held = null;
+            h.run();
+        }
+    }
+
+    private void dispatch(byte[] bytes, InetAddress addr, int port, long delayMs) {
+        Runnable task = () -> {
             try {
                 if (!socket.isClosed()) {
-                    DatagramPacket udpPacket = new DatagramPacket(bytesToSend, bytesToSend.length, targetAddr,
-                            targetPort);
-                    socket.send(udpPacket);
+                    socket.send(new DatagramPacket(bytes, bytes.length, addr, port));
                 }
             } catch (IOException ignored) {
             }
         };
-
         if (delayMs > 0) {
-            ScheduledFuture<?> future = scheduler.schedule(transmitTask, delayMs, TimeUnit.MILLISECONDS);
-            pendingTasks.add(future);
-            scheduler.schedule(() -> pendingTasks.remove(future), delayMs + 20, TimeUnit.MILLISECONDS);
+            pendingTasks.removeIf(ScheduledFuture::isDone);
+            pendingTasks.add(scheduler.schedule(task, delayMs, TimeUnit.MILLISECONDS));
         } else {
-            transmitTask.run();
+            task.run();
         }
     }
 
@@ -98,12 +146,17 @@ public class UnreliableChannel {
         DatagramPacket udpPacket = new DatagramPacket(buffer, buffer.length);
         socket.receive(udpPacket);
         int length = udpPacket.getLength();
+        if (length < Packet.HEADER_SIZE) {
+            return new ReceivedDatagram(new Packet(0, 0, (byte) 0, 0, null),
+                    udpPacket.getAddress(), udpPacket.getPort(), false);
+        }
         boolean valid = ChecksumUtil.verify(buffer, length);
         Packet packet = Packet.fromBytes(buffer, length);
         return new ReceivedDatagram(packet, udpPacket.getAddress(), udpPacket.getPort(), valid);
     }
 
     public void flushPending() {
+        releaseHeld(null);
         List<ScheduledFuture<?>> snapshot = new ArrayList<>(pendingTasks);
         long deadline = System.currentTimeMillis() + Math.max(300L, config.delayMs() * 2L + 300L);
         for (ScheduledFuture<?> f : snapshot) {

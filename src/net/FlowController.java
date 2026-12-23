@@ -42,7 +42,7 @@ public class FlowController {
     }
 
     public void waitForWindowOpen(UnreliableChannel channel, String targetHost, int targetPort,
-            int probeSeqNum, int probeIntervalMs) throws IOException, InterruptedException {
+                                  int probeSeqNum, int probeIntervalMs) throws IOException, InterruptedException {
         if (!isZeroWindow()) {
             return;
         }

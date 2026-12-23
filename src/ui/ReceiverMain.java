@@ -2,93 +2,60 @@ package ui;
 
 import model.ChannelConfig;
 import model.FileMetadata;
+import model.TransferMode;
 import net.BoundedReceiveBuffer;
 import net.ConnectionManager;
 import net.UnreliableChannel;
 import transport.ReceiverEngine;
 
-import java.io.File;
 import java.net.DatagramSocket;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 
 public class ReceiverMain {
-
     public static void main(String[] args) {
-        int port = 9876;
-        Path outputDir = Paths.get("received_files");
-        File dir = outputDir.toFile();
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
-
-        DatagramSocket socket = null;
-        UnreliableChannel channel = null;
-
-        try {
-            socket = new DatagramSocket(port);
-            // ChannelConfig: (lossRate, corruptRate, delayMs, reorderRate)
-            ChannelConfig perfectConfig = new ChannelConfig(0.0, 0.0, 0, 0.0);
-            channel = new UnreliableChannel(socket, perfectConfig);
-
-            BoundedReceiveBuffer receiveBuffer = new BoundedReceiveBuffer(64 * 1024, 0);
+        Locale.setDefault(Locale.US);
+        int port = 9000;
+        ChannelConfig perfectConfig = new ChannelConfig(0.0, 0.0, 0, 0.0);
+        try (DatagramSocket socket = new DatagramSocket(port)) {
+            UnreliableChannel channel = new UnreliableChannel(socket, perfectConfig);
             ReceiverEngine engine = new ReceiverEngine();
             ConnectionManager connManager = new ConnectionManager();
 
-            System.out.println("Receiver listening on port " + port + "...");
+            System.out.println("Mini-TCP Receiver ready on port " + port + ".");
 
             while (true) {
-                // 1. Wait for incoming SYN packet
-                UnreliableChannel.ReceivedDatagram synPacket = null;
-                while (synPacket == null) {
-                    try {
-                        synPacket = channel.receive(1000);
-                        if (synPacket == null || !synPacket.checksumValid()
-                                || !synPacket.packet().hasFlag(model.Packet.FLAG_SYN)) {
-                            synPacket = null;
-                        }
-                    } catch (Exception ignored) {
+                try {
+                    channel.updateConfig(perfectConfig);
+                    channel.setSeqBase(0);
+
+                    UnreliableChannel.ReceivedDatagram syn = channel.receive(0);
+                    if (!syn.checksumValid() || syn.packet().getFlags() != model.Packet.FLAG_SYN) {
+                        continue;
                     }
+
+                    ConnectionManager.ServerSession session = connManager.serverAcceptHandshake(channel, syn);
+                    FileMetadata meta = session.metadata();
+                    Path target = Paths.get("recv_" + Paths.get(meta.fileName()).getFileName());
+
+                    ReceiverEngine.ReceiveResult result = engine.receiveFile(
+                            meta, session.clientIsn() + 1, channel, target,
+                            new BoundedReceiveBuffer(64 * 1024, 0), connManager.getLastMetaAck());
+
+                    double rto = Math.max(1000, 4.0 * meta.returnDelayMs() + 200);
+                    connManager.serverHandleTeardown(channel, result.finPacket(), result.report(), rto);
+
+                    String missing = meta.mode() == TransferMode.RAW && result.report().missingPackets() > 0
+                            ? " - missing " + result.report().missingPackets() + " packets" : "";
+                    System.out.println("Saved " + target + " (" + result.report().receivedBytes()
+                            + " bytes" + missing + ").");
+                } catch (Exception e) {
+                    System.out.println("Transfer aborted: " + e.getMessage());
                 }
-
-                // 2. Perform Handshake via ConnectionManager
-                ConnectionManager.ServerSession session = connManager.serverAcceptHandshake(channel, synPacket);
-                FileMetadata meta = session.metadata();
-                int expectedFirstSeq = session.clientIsn() + 1;
-
-                System.out.println("Receiving file: " + meta.fileName() + " (" + meta.fileSizeBytes() + " bytes)");
-                Path targetPath = outputDir.resolve(meta.fileName());
-
-                // 3. Receive File Data
-                ReceiverEngine.ReceiveResult result = engine.receiveFile(
-                        meta,
-                        expectedFirstSeq,
-                        channel,
-                        targetPath,
-                        receiveBuffer);
-
-                // 4. Handle Teardown and Integrity Report Exchange
-                connManager.serverHandleTeardown(channel, result.finPacket(), result.report(), 1000.0);
-
-                // Compare SHA-256 hash from metadata with IntegrityReport
-                boolean verified = (result.report().receivedBytes() == meta.fileSizeBytes())
-                        && (result.report().missingPackets() == 0);
-
-                System.out.println("Transfer complete. Integrity verified: " + verified +
-                        " | Received: " + result.report().receivedBytes() + "/" + meta.fileSizeBytes() + " bytes" +
-                        " | Missing packets: " + result.report().missingPackets() +
-                        " | SHA-256: " + result.report().sha256Hex());
             }
-
         } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (channel != null) {
-                channel.shutdown();
-            }
-            if (socket != null && !socket.isClosed()) {
-                socket.close();
-            }
+            System.out.println("Receiver error: " + e.getMessage());
         }
     }
 }

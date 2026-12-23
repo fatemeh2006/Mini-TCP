@@ -14,7 +14,7 @@ public class TcpTahoeController extends TcpRenoController {
 
     @Override
     public synchronized void onTripleDupAck() {
-        ssthresh = Math.max(2.0, cwnd / 2.0);
+        ssthresh = Math.max(1.0, cwnd / 2.0);
         cwnd = 1.0;
         dupAckCount = 0;
         state = State.SLOW_START;

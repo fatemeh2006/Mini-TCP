@@ -17,15 +17,15 @@ public class RawSender implements TransferStrategy {
 
     @Override
     public int sendFile(Path filePath,
-            int firstDataSeqNum,
-            UnreliableChannel channel,
-            InetAddress receiverHost,
-            int receiverPort,
-            RttEstimator rttEstimator,
-            CongestionController cc,
-            FlowController flowController,
-            TransferStats stats,
-            MetricsListener listener) throws Exception {
+                        int firstDataSeqNum,
+                        UnreliableChannel channel,
+                        InetAddress receiverHost,
+                        int receiverPort,
+                        RttEstimator rttEstimator,
+                        CongestionController cc,
+                        FlowController flowController,
+                        TransferStats stats,
+                        MetricsListener listener) throws Exception {
 
         long fileSizeBytes = Files.size(filePath);
         String fileName = filePath.getFileName().toString();
@@ -53,6 +53,7 @@ public class RawSender implements TransferStrategy {
                     listener.onPacketSent(seqNum, payload.length);
                 }
                 seqNum++;
+                if (packetsSent % 32 == 0) Thread.sleep(1);
             }
         }
 

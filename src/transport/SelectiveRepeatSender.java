@@ -101,7 +101,7 @@ public class SelectiveRepeatSender implements TransferStrategy {
                     throw new IOException("CONNECTION_ERROR: Seq #" + (first + i) + " not acknowledged after "
                             + MAX_ATTEMPTS + " attempts");
                 stats.timeouts++;
-                System.out.println("[TIMEOUT] Seq #" + (first + i) + " -> [RETRANSMIT] Only Seq #" + (first + i));
+                System.out.println("[TIMEOUT] Seq #" + (i + 1) + " -> [RETRANSMIT] Only Seq #" + (i + 1));
                 bytesSent += transmit(channel, receiverHost, receiverPort, data, first, i, mss);
                 stats.packetsSent++;
                 stats.retransmissions++;

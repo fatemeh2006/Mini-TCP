@@ -21,11 +21,8 @@ public class SenderMain implements MetricsListener {
 
     private final String targetHost;
     private final int targetPort;
-    private TransferMode mode = TransferMode.STOP_AND_WAIT;
-    private CongestionController congestionCtrl = new TcpRenoController(16.0);
+    private boolean tahoe = false;
     private LiveDashboard activeDashboard = null;
-
-    // ثبت تاریخچه برای رسم نمودار (M6 / B3)
     private final List<CwndPlotter.DataPoint> cwndHistory = Collections.synchronizedList(new ArrayList<>());
 
     public SenderMain(String host, int port) {
@@ -34,6 +31,7 @@ public class SenderMain implements MetricsListener {
     }
 
     public static void main(String[] args) {
+        Locale.setDefault(Locale.US);
         String host = args.length > 0 ? args[0] : "127.0.0.1";
         int port = args.length > 1 ? Integer.parseInt(args[1]) : 9000;
         SenderMain sender = new SenderMain(host, port);
@@ -42,11 +40,10 @@ public class SenderMain implements MetricsListener {
 
     public void startInteractiveLoop() {
         Scanner scanner = new Scanner(System.in);
-        System.out.println("Sender started. Target: " + targetHost + ":" + targetPort);
-        printHelp();
+        System.out.println("Mini-TCP Sender ready.");
 
         while (true) {
-            System.out.print("> ");
+            System.out.print("Enter command: ");
             if (!scanner.hasNextLine()) break;
             String line = scanner.nextLine().trim();
             if (line.isEmpty()) continue;
@@ -57,6 +54,8 @@ public class SenderMain implements MetricsListener {
             switch (cmd) {
                 case "quit":
                 case "exit":
+                    System.out.println("Bye.");
+                    System.exit(0);
                     return;
 
                 case "help":
@@ -68,14 +67,14 @@ public class SenderMain implements MetricsListener {
                         activeDashboard = new LiveDashboard();
                     }
                     activeDashboard.display();
-                    System.out.println("LiveDashboard opened.");
+                    System.out.println("Real-time dashboard enabled.");
                     break;
 
                 case "plot":
                     try {
                         Path outPath = Paths.get("cwnd_plot.png");
                         CwndPlotter.saveCwndChart(new ArrayList<>(cwndHistory), outPath);
-                        System.out.println("Plot saved successfully to: " + outPath.toAbsolutePath());
+                        System.out.println("Congestion control chart saved to " + outPath);
                     } catch (Exception e) {
                         System.err.println("Failed to save plot: " + e.getMessage());
                     }
@@ -85,25 +84,9 @@ public class SenderMain implements MetricsListener {
                     handleCompareCc(parts);
                     break;
 
-                case "mode":
-                    if (parts.length > 1) {
-                        setMode(parts[1]);
-                    } else {
-                        System.out.println("Current mode: " + mode);
-                    }
-                    break;
-
                 case "cwnd":
-                    if (parts.length > 1) {
-                        if (parts[1].equalsIgnoreCase("TAHOE")) {
-                            congestionCtrl = new TcpTahoeController(16.0);
-                        } else {
-                            congestionCtrl = new TcpRenoController(16.0);
-                        }
-                        System.out.println("Congestion control set to: " + congestionCtrl.getClass().getSimpleName());
-                    } else {
-                        System.out.println("Current CC: " + congestionCtrl.getClass().getSimpleName());
-                    }
+                    if (parts.length > 1) tahoe = parts[1].equalsIgnoreCase("TAHOE");
+                    System.out.println("Congestion control: " + (tahoe ? "Tahoe" : "Reno"));
                     break;
 
                 case "sha":
@@ -134,205 +117,178 @@ public class SenderMain implements MetricsListener {
     }
 
     private void printHelp() {
-        System.out.println("================ Commands ================");
-        System.out.println("  send <file> [mode] [loss] [corrupt] [delay_ms] [reorder]");
-        System.out.println("  mode <RAW|SAW|GBN|SR>");
-        System.out.println("  cwnd <RENO|TAHOE>");
-        System.out.println("  plot                       (Saves cwnd_plot.png)");
-        System.out.println("  compare_cc <file>          (Compares Reno vs Tahoe, saves tahoe_vs_reno.png)");
-        System.out.println("  dashboard                  (Opens live Swing dashboard)");
-        System.out.println("  sha <file>                 (Computes SHA-256)");
-        System.out.println("  help / exit");
-        System.out.println("==========================================");
+        System.out.println("  send <file> <raw|stop_and_wait|gbn|sr> <loss> <corrupt> <delay_ms> <reorder>");
+        System.out.println("  plot                                (saves cwnd_plot.png)");
+        System.out.println("  compare_cc <file> <loss> <delay_ms> (saves tahoe_vs_reno.png)");
+        System.out.println("  cwnd <RENO|TAHOE> | dashboard on | sha <file> | help | exit");
     }
 
-    private void setMode(String m) {
-        String up = m.toUpperCase();
-        if (up.equals("SAW") || up.equals("STOP_AND_WAIT")) {
-            mode = TransferMode.STOP_AND_WAIT;
-        } else if (up.equals("GBN")) {
-            mode = TransferMode.GBN;
-        } else if (up.equals("SR")) {
-            mode = TransferMode.SR;
-        } else if (up.equals("RAW")) {
-            mode = TransferMode.RAW;
-        } else {
-            System.out.println("Unknown mode: " + m);
-            return;
-        }
-        System.out.println("Mode set to: " + mode);
+    private static TransferMode parseMode(String m) {
+        return m.equalsIgnoreCase("saw") ? TransferMode.STOP_AND_WAIT : TransferMode.fromString(m);
+    }
+
+    private static double parseProbability(String s) {
+        double v = Double.parseDouble(s);
+        if (!(v >= 0.0 && v <= 1.0)) throw new IllegalArgumentException(s);
+        return v;
+    }
+
+    private static boolean readable(File f) {
+        return f.isFile() && f.canRead();
     }
 
     private void handleSend(String[] parts) {
-        if (parts.length < 2) {
-            System.out.println("Usage: send <file> [<mode> <loss> <corrupt> <delay_ms> <reorder>]");
+        TransferMode activeMode;
+        ChannelConfig config;
+        File file;
+        try {
+            if (parts.length != 7) throw new IllegalArgumentException("argument count");
+            file = new File(parts[1]);
+            activeMode = parseMode(parts[2]);
+            config = new ChannelConfig(parseProbability(parts[3]), parseProbability(parts[4]),
+                    Integer.parseInt(parts[5]), parseProbability(parts[6]));
+            if (config.delayMs() < 0 || !readable(file)) throw new IllegalArgumentException("delay/file");
+        } catch (IllegalArgumentException e) {
+            printInvalid(parts.length > 1 ? parts[1] : "-");
             return;
         }
-
-        File file = new File(parts[1]);
-        if (!file.exists()) {
-            System.out.println("File not found: " + parts[1]);
-            TransferStats errStats = new TransferStats();
-            errStats.mode = this.mode;
-            errStats.status = TransferStats.Status.INVALID_INPUT;
-            errStats.fileName = parts[1];
-            printResultBlock(errStats);
-            return;
-        }
-
-        TransferMode activeMode = this.mode;
-        double loss = 0.0;
-        double corrupt = 0.0;
-        int delay = 0;
-        double reorder = 0.0;
-
-        if (parts.length >= 7) {
-            String mStr = parts[2].toUpperCase();
-            if (mStr.equals("SAW")) activeMode = TransferMode.STOP_AND_WAIT;
-            else if (mStr.equals("GBN")) activeMode = TransferMode.GBN;
-            else if (mStr.equals("SR")) activeMode = TransferMode.SR;
-            else if (mStr.equals("RAW")) activeMode = TransferMode.RAW;
-
-            loss = Double.parseDouble(parts[3]);
-            corrupt = Double.parseDouble(parts[4]);
-            delay = Integer.parseInt(parts[5]);
-            reorder = Double.parseDouble(parts[6]);
-        } else if (parts.length > 2) {
-            setMode(parts[2]);
-            activeMode = this.mode;
-        }
-
-        ChannelConfig channelConfig = new ChannelConfig(loss, corrupt, delay, reorder);
         cwndHistory.clear();
-        TransferStats stats = executeTransfer(file, activeMode, channelConfig, this.congestionCtrl);
-        printResultBlock(stats);
+        CongestionController cc = tahoe ? new TcpTahoeController(16.0) : new TcpRenoController(16.0);
+        printResultBlock(executeTransfer(file, activeMode, config, cc, new Random()));
     }
 
     private void handleCompareCc(String[] parts) {
-        if (parts.length < 2) {
-            System.out.println("Usage: compare_cc <file>");
-            return;
-        }
-        File file = new File(parts[1]);
-        if (!file.exists()) {
-            System.out.println("File not found: " + parts[1]);
+        File file;
+        ChannelConfig config;
+        try {
+            if (parts.length != 4) throw new IllegalArgumentException();
+            file = new File(parts[1]);
+            config = new ChannelConfig(parseProbability(parts[2]), 0.0, Integer.parseInt(parts[3]), 0.0);
+            if (config.delayMs() < 0 || !readable(file)) throw new IllegalArgumentException();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Status          : INVALID_INPUT (usage: compare_cc <file> <loss> <delay_ms>)");
             return;
         }
 
-        System.out.println(">>> Running test with TCP Reno...");
+        long seed = System.nanoTime();
         cwndHistory.clear();
-        ChannelConfig config = new ChannelConfig(0.05, 0.0, 10, 0.0); // اندکی افت پکت برای مشاهده رفتار پنجره
-        executeTransfer(file, TransferMode.GBN, config, new TcpRenoController(16.0));
+        TransferStats reno = executeTransfer(file, TransferMode.GBN, config, new TcpRenoController(16.0), new Random(seed));
         List<CwndPlotter.DataPoint> renoData = new ArrayList<>(cwndHistory);
-
-        System.out.println(">>> Running test with TCP Tahoe...");
         cwndHistory.clear();
-        executeTransfer(file, TransferMode.GBN, config, new TcpTahoeController(16.0));
+        TransferStats tahoeStats = executeTransfer(file, TransferMode.GBN, config, new TcpTahoeController(16.0), new Random(seed));
         List<CwndPlotter.DataPoint> tahoeData = new ArrayList<>(cwndHistory);
 
+        for (Object[] r : new Object[][]{{"Reno ", reno}, {"Tahoe", tahoeStats}}) {
+            TransferStats s = (TransferStats) r[1];
+            System.out.printf("%s -> Completion Time: %.2f s | Goodput: %.2f KiB/s%n",
+                    r[0], s.completionTimeSec, s.goodputKiBs);
+        }
         try {
             Path out = Paths.get("tahoe_vs_reno.png");
             CwndPlotter.saveComparisonChart(renoData, tahoeData, out);
-            System.out.println("Comparison plot saved to: " + out.toAbsolutePath());
+            System.out.println("Comparison chart saved to " + out);
         } catch (Exception e) {
-            System.err.println("Failed to save comparison plot: " + e.getMessage());
+            System.out.println("Failed to save comparison plot: " + e.getMessage());
         }
     }
 
-    private TransferStats executeTransfer(File file, TransferMode activeMode,
-                                          ChannelConfig config, CongestionController cc) {
+    private TransferStats executeTransfer(File file, TransferMode activeMode, ChannelConfig config,
+                                          CongestionController cc, Random random) {
         TransferStats stats = new TransferStats();
         stats.mode = activeMode;
         stats.fileName = file.getName();
         stats.fileSizeBytes = file.length();
 
-        DatagramSocket socket = null;
-        long startTime = System.currentTimeMillis();
+        long startNs = System.nanoTime();
+        UnreliableChannel channel = null;
+        ConnectionManager connMgr = new ConnectionManager();
 
-        try {
-            socket = new DatagramSocket();
-            UnreliableChannel channel = new UnreliableChannel(socket, config);
-            InetAddress receiverAddr = InetAddress.getByName(targetHost);
+        try (DatagramSocket socket = new DatagramSocket()) {
+            try {
+                channel = new UnreliableChannel(socket, config, random);
+                InetAddress receiverAddr = InetAddress.getByName(targetHost);
+                RttEstimator rtt = new RttEstimator();
 
-            FlowController flowCtrl = FlowController.unlimited();
-            RttEstimator rttEstimator = new RttEstimator();
-            ConnectionManager connMgr = new ConnectionManager();
+                TransferStrategy strategy = switch (activeMode) {
+                    case GBN -> new GbnSender();
+                    case SR -> new SelectiveRepeatSender();
+                    case RAW -> new RawSender();
+                    default -> new StopAndWaitSender();
+                };
 
-            TransferStrategy strategy;
-            if (activeMode == TransferMode.GBN) {
-                strategy = new GbnSender();
-            } else if (activeMode == TransferMode.SR) {
-                strategy = new SelectiveRepeatSender();
-            } else if (activeMode == TransferMode.RAW) {
-                strategy = new RawSender();
-            } else {
-                strategy = new StopAndWaitSender();
-            }
+                int delay = config.delayMs();
+                FileMetadata metadata = new FileMetadata(file.getName(), file.length(), activeMode, delay);
+                int ctrlTimeout = Math.max(500, 4 * delay + 200);
+                int isn = connMgr.clientHandshake(channel, receiverAddr, targetPort, metadata, ctrlTimeout);
+                channel.setSeqBase(isn);
 
-            FileMetadata metadata = new FileMetadata(file.getName(), file.length(), activeMode, 0);
+                int nextSeq = strategy.sendFile(file.toPath(), isn + 1, channel, receiverAddr, targetPort, rtt,
+                        (activeMode == TransferMode.GBN || activeMode == TransferMode.SR) ? cc : null,
+                        FlowController.unlimited(), stats, this);
+                channel.flushPending();
 
-            // Handshake (Timeout: 3000ms)
-            int initialSeq = connMgr.clientHandshake(channel, receiverAddr, targetPort, metadata, 3000);
+                double rto = Math.max(rtt.getRtoMs(), 4.0 * delay + 100);
+                IntegrityReport report = connMgr.clientTeardown(channel, receiverAddr, targetPort, nextSeq,
+                        rtt.hasSample() ? rto : 500);
+                channel.flushPending();
 
-            // Data transfer
-            int nextSeq = strategy.sendFile(
-                    file.toPath(), initialSeq + 1, channel, receiverAddr, targetPort,
-                    rttEstimator,
-                    (activeMode == TransferMode.GBN || activeMode == TransferMode.SR) ? cc : null,
-                    flowCtrl, stats, this);
+                long from = channel.getFirstDataNanos() != 0 ? channel.getFirstDataNanos() : startNs;
+                stats.completionTimeSec = Math.max(1e-6, (connMgr.getReportReceivedNanos() - from) / 1e9);
+                stats.throughputKiBs = channel.getDataBytes() / 1024.0 / stats.completionTimeSec;
+                stats.goodputKiBs = report.receivedBytes() / 1024.0 / stats.completionTimeSec;
 
-            // Teardown
-            double rtt = rttEstimator.getEstRttMs() > 0 ? rttEstimator.getEstRttMs() : 500.0;
-            IntegrityReport report = connMgr.clientTeardown(channel, receiverAddr, targetPort, nextSeq, rtt);
+                boolean measured = activeMode != TransferMode.RAW && rtt.hasSample();
+                stats.finalEstRttMs = measured ? rtt.getEstRttMs() : null;
+                stats.finalRtoMs = measured ? (double) rtt.getRtoMs() : null;
 
-            long durationMs = Math.max(1, System.currentTimeMillis() - startTime);
-            stats.completionTimeSec = durationMs / 1000.0;
-            stats.throughputKiBs = (stats.fileSizeBytes / 1024.0) / stats.completionTimeSec;
-            stats.goodputKiBs = stats.throughputKiBs; // Based on payload delivered
-
-            if (rttEstimator.getEstRttMs() > 0) {
-                stats.finalEstRttMs = rttEstimator.getEstRttMs();
-                stats.finalRtoMs =(double) rttEstimator.getRtoMs();
-            }
-
-            if (report != null) {
-                String localSha = calculateSha256(file.toPath());
-                if (localSha.equalsIgnoreCase(report.sha256Hex())) {
-                    stats.integrity = TransferStats.Integrity.MATCH;
-                } else {
-                    stats.integrity = TransferStats.Integrity.MISMATCH;
+                stats.integrity = calculateSha256(file.toPath()).equalsIgnoreCase(report.sha256Hex())
+                        ? TransferStats.Integrity.MATCH : TransferStats.Integrity.MISMATCH;
+                stats.status = TransferStats.Status.OK;
+            } catch (Exception e) {
+                stats.status = TransferStats.Status.CONNECTION_ERROR;
+                stats.completionTimeSec = (System.nanoTime() - startNs) / 1e9;
+                stats.timeouts += connMgr.getLastConnectionTimeouts();
+                stats.finalEstRttMs = null;
+                stats.finalRtoMs = null;
+            } finally {
+                if (channel != null) {
+                    stats.packetsSent = channel.getDataAttempts();
+                    channel.shutdown();
                 }
-            } else {
-                stats.integrity = TransferStats.Integrity.NONE;
             }
-            stats.status = TransferStats.Status.OK;
-
         } catch (Exception e) {
             stats.status = TransferStats.Status.CONNECTION_ERROR;
-            long durationMs = Math.max(1, System.currentTimeMillis() - startTime);
-            stats.completionTimeSec = durationMs / 1000.0;
-        } finally {
-            if (socket != null && !socket.isClosed()) socket.close();
         }
-
         return stats;
     }
 
-    private void printResultBlock(TransferStats stats) {
-        System.out.println("==================== TRANSFER RESULT ====================");
-        System.out.printf("Mode:            %s%n", stats.mode != null ? stats.mode : "-");
-        System.out.printf("Status:          %s%n", stats.status);
-        System.out.printf("File:            %s (%d bytes)%n", stats.fileName, stats.fileSizeBytes);
-        System.out.printf("Packets Sent:    %d (Retransmissions: %d, FastRtx: %d, Timeouts: %d)%n",
-                stats.packetsSent, stats.retransmissions, stats.fastRtx, stats.timeouts);
-        System.out.printf("Completion Time: %.2f s%n", stats.completionTimeSec);
-        System.out.printf("Throughput:      %.2f KiB/s%n", stats.throughputKiBs);
-        System.out.printf("Goodput:         %.2f KiB/s%n", stats.goodputKiBs);
-        System.out.printf("EstRTT / RTO:    %s / %s%n",
-                stats.finalEstRttMs != null ? String.format("%.1f ms", stats.finalEstRttMs) : "-",
-                stats.finalRtoMs != null ? String.format("%.1f ms", stats.finalRtoMs) : "-");
-        System.out.printf("Integrity:       %s%n", stats.integrity);
-        System.out.println("=========================================================");
+    private void printInvalid(String name) {
+        System.out.println("Mode            : -");
+        System.out.println("Status          : INVALID_INPUT");
+        System.out.println("File            : " + name);
+        System.out.println("Packets Sent    : -");
+        System.out.println("Completion Time : -");
+        System.out.println("Throughput      : - | Goodput: -");
+        System.out.println("Final EstRTT    : - | Final RTO: -");
+        System.out.println("Integrity       : -");
+    }
+
+    private void printResultBlock(TransferStats s) {
+        boolean ok = s.status == TransferStats.Status.OK;
+        System.out.println("Mode            : " + s.mode.name().toLowerCase());
+        System.out.println("Status          : " + s.status);
+        System.out.printf("File            : %s (%d bytes)%n", s.fileName, s.fileSizeBytes);
+        System.out.printf("Packets Sent    : %d (Retransmissions: %d, FastRtx: %d, Timeouts: %d)%n",
+                s.packetsSent, s.retransmissions, s.fastRtx, s.timeouts);
+        System.out.printf("Completion Time : %.2f s%n", s.completionTimeSec);
+        System.out.println("Throughput      : " + (ok ? String.format("%.2f KiB/s", s.throughputKiBs) : "-")
+                + " | Goodput: " + (ok ? String.format("%.2f KiB/s", s.goodputKiBs) : "-"));
+        System.out.println("Final EstRTT    : " + ms(s.finalEstRttMs) + " | Final RTO: " + ms(s.finalRtoMs));
+        System.out.println("Integrity       : " + (ok ? s.integrity.name() : "-"));
+    }
+
+    private static String ms(Double v) {
+        return v == null ? "-" : String.format("%.1f ms", v);
     }
 
     private static String calculateSha256(Path path) throws Exception {
@@ -344,8 +300,6 @@ public class SenderMain implements MetricsListener {
         }
         return HexFormat.of().formatHex(digest.digest());
     }
-
-    // --- MetricsListener Callbacks ---
     @Override
     public void onCwndChanged(double elapsedSec, double cwndBytes, double ssthreshBytes,
                               CongestionController.State state, String eventTag) {

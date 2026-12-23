@@ -5,7 +5,7 @@ public class RttEstimator {
     private static final double ALPHA = 0.125;
     private static final double BETA = 0.25;
     private static final long INITIAL_RTO_MS = 500;
-    private static final long MIN_RTO_MS = 20;
+    private static final long MIN_RTO_MS = 50;
     private static final long MAX_RTO_MS = 60000;
 
     private double estRttMs = -1;

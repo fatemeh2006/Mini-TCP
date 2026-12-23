@@ -21,12 +21,9 @@ public class TcpRenoController implements CongestionController {
         this.history = new ArrayList<>();
         recordSample(Event.INIT);
     }
-
-    // سازنده مورد نیاز بر اساس MSS و بایت‌های اولیه ssthresh
     public TcpRenoController(int mss, int initialSsthreshBytes) {
         this(initialSsthreshBytes / (double) Math.max(1, mss));
     }
-
     @Override
     public synchronized void onNewAck() {
         dupAckCount = 0;
@@ -43,8 +40,6 @@ public class TcpRenoController implements CongestionController {
         }
         recordSample(Event.NEW_ACK);
     }
-
-    // متد آورلود کمکی برای دریافت بایت‌ها
     public synchronized void onNewAck(int ackedBytes) {
         int ackedPackets = Math.max(1, (ackedBytes + Packet.DEFAULT_MSS - 1) / Packet.DEFAULT_MSS);
         for (int i = 0; i < ackedPackets; i++) {
@@ -78,7 +73,7 @@ public class TcpRenoController implements CongestionController {
 
     @Override
     public synchronized void onTripleDupAck() {
-        ssthresh = Math.max(2.0, cwnd / 2.0);
+        ssthresh = Math.max(1.0, cwnd / 2.0);
         cwnd = ssthresh + 3.0;
         state = State.FAST_RECOVERY;
         recordSample(Event.TRIPLE_DUP_ACK);
@@ -86,7 +81,7 @@ public class TcpRenoController implements CongestionController {
 
     @Override
     public synchronized void onTimeout() {
-        ssthresh = Math.max(2.0, cwnd / 2.0);
+        ssthresh = Math.max(1.0, cwnd / 2.0);
         cwnd = 1.0;
         dupAckCount = 0;
         state = State.SLOW_START;

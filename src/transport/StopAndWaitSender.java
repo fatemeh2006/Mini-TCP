@@ -65,59 +65,58 @@ public class StopAndWaitSender implements TransferStrategy {
                         advertisedWindow,
                         chunk);
 
+                int rel = currentSeq - firstDataSeqNum + 1;
                 boolean acked = false;
                 boolean isRetransmit = false;
+                int consecutive = 0;
 
                 while (!acked) {
-                    long rtoBeforeSend = (rttEstimator != null) ? rttEstimator.getRtoMs() : 500L;
+                    long rto = (rttEstimator != null) ? rttEstimator.getRtoMs() : 500L;
+                    long sendTimeNs = System.nanoTime();
                     channel.send(dataPkt, receiverHost, receiverPort, true);
                     packetsSent++;
-                    if (isRetransmit) {
-                        retransmissions++;
-                        System.out.println("[RETRANSMIT] Seq #" + currentSeq);
-                    }
-                    if (listener != null) {
-                        listener.onPacketSent(currentSeq, chunk.length);
-                    }
-
-                    int timeoutMs = (rttEstimator != null) ? (int) Math.min(Math.max(rtoBeforeSend, 50L), 5000L) : 1000;
-                    long sendTimeNs = System.nanoTime();
-
-                    try {
-                        UnreliableChannel.ReceivedDatagram rcvd = channel.receive(timeoutMs);
-
-                        if (rcvd != null && rcvd.checksumValid() && rcvd.packet() != null) {
-                            Packet ackPkt = rcvd.packet();
-                            if (flowController != null && flowController.isEnabled()) {
-                                flowController.updateRwnd(ackPkt.getWindow());
-                            }
-                            if (ackPkt.hasFlag(Packet.FLAG_ACK) && ackPkt.getAckNum() == currentSeq + 1) {
-                                acked = true;
-                                if (rttEstimator != null && !isRetransmit) {
-                                    double sampleRttMs = (System.nanoTime() - sendTimeNs) / 1_000_000.0;
-                                    rttEstimator.recordSample(sampleRttMs);
-                                    lastStableRtoMs = rttEstimator.getRtoMs();
-                                    if (listener != null) {
-                                        listener.onRttSample(sampleRttMs, rttEstimator.getEstRttMs(), lastStableRtoMs);
-                                    }
-                                } else if (rttEstimator != null) {
-                                    rttEstimator.resetBackoff();
-                                }
-                                if (listener != null) {
-                                    listener.onPacketAcked(ackPkt.getAckNum());
-                                }
-                            }
+                    if (isRetransmit) retransmissions++;
+                    if (listener != null) listener.onPacketSent(currentSeq, chunk.length);
+                    long deadline = sendTimeNs + rto * 1_000_000L;
+                    while (!acked) {
+                        long leftNs = deadline - System.nanoTime();
+                        if (leftNs <= 0) break;
+                        UnreliableChannel.ReceivedDatagram rcvd;
+                        try {
+                            rcvd = channel.receive((int) (leftNs / 1_000_000L) + 1);
+                        } catch (SocketTimeoutException e) {
+                            break;
                         }
-                    } catch (SocketTimeoutException e) {
+                        if (!rcvd.checksumValid()) continue;
+                        Packet ackPkt = rcvd.packet();
+                        if (!ackPkt.hasFlag(Packet.FLAG_ACK) || ackPkt.getAckNum() != currentSeq + 1) continue;
+                        acked = true;
+                        if (flowController != null) flowController.updateRwnd(ackPkt.getWindow());
+                        if (rttEstimator != null && !isRetransmit) {
+                            double sampleRttMs = (System.nanoTime() - sendTimeNs) / 1_000_000.0;
+                            rttEstimator.recordSample(sampleRttMs);
+                            lastStableRtoMs = rttEstimator.getRtoMs();
+                            if (listener != null) {
+                                listener.onRttSample(sampleRttMs, rttEstimator.getEstRttMs(), lastStableRtoMs);
+                            }
+                        } else if (rttEstimator != null) {
+                            rttEstimator.resetBackoff();
+                        }
+                        if (listener != null) listener.onPacketAcked(ackPkt.getAckNum());
+                        if (isRetransmit) System.out.println("[ACK] Seq #" + rel + " confirmed");
+                    }
+
+                    if (!acked) {
                         timeouts++;
+                        if (stats != null) stats.timeouts = timeouts;
+                        if (++consecutive > 8) {
+                            throw new java.io.IOException("CONNECTION_ERROR");
+                        }
                         isRetransmit = true;
-                        if (rttEstimator != null) {
-                            rttEstimator.onTimeout();
-                        }
-                        System.out.println("[TIMEOUT] Seq #" + currentSeq + " (RTO = " + rtoBeforeSend + " ms)");
-                        if (listener != null) {
-                            listener.onPacketLoss(currentSeq, "Timeout (Stop-and-Wait)");
-                        }
+                        if (rttEstimator != null) rttEstimator.onTimeout();
+                        if (stats != null) stats.retransmissions = retransmissions;
+                        System.out.println("[TIMEOUT] Seq #" + rel + " (RTO = " + rto + " ms) -> [RETRANSMIT] Seq #" + rel);
+                        if (listener != null) listener.onPacketLoss(currentSeq, "Timeout (Stop-and-Wait)");
                     }
                 }
                 currentSeq++;

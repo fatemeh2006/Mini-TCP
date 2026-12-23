@@ -1,5 +1,6 @@
 package net;
 
+import model.ChannelConfig;
 import model.FileMetadata;
 import model.IntegrityReport;
 import model.Packet;
@@ -28,6 +29,11 @@ public class ConnectionManager {
 
     private int lastConnectionTimeouts = 0;
     private long lastTimeWaitMs = 0;
+    private long reportReceivedNanos = 0;
+    private Packet lastMetaAck;
+
+    public long getReportReceivedNanos() { return reportReceivedNanos; }
+    public Packet getLastMetaAck() { return lastMetaAck; }
 
     public int getLastConnectionTimeouts() { return lastConnectionTimeouts; }
     public long getLastTimeWaitMs() { return lastTimeWaitMs; }
@@ -138,6 +144,8 @@ public class ConnectionManager {
         FileMetadata metadata = parseMetadata(metaPacket.getPayload());
         Packet metaAck = new Packet(serverIsn + 1, clientIsn + 1,
                 (byte) (Packet.FLAG_META | Packet.FLAG_ACK), DEFAULT_CTRL_WINDOW, null);
+        this.lastMetaAck = metaAck;
+        channel.updateConfig(new ChannelConfig(0, 0, metadata.returnDelayMs(), 0));
         channel.send(metaAck, clientAddr, clientPort, false);
 
         return new ServerSession(clientIsn, metadata, clientAddr, clientPort);
@@ -172,6 +180,7 @@ public class ConnectionManager {
                 } else if (isReport(p)) {
                     finAcked = true;
                     report = parseReport(p.getPayload());
+                    this.reportReceivedNanos = System.nanoTime();
                     Packet reportAck = new Packet(nextSeqNum + 1, p.getSeqNum() + 1,
                             (byte) (Packet.FLAG_REPORT | Packet.FLAG_ACK), DEFAULT_CTRL_WINDOW, null);
                     channel.send(reportAck, host, port, false);

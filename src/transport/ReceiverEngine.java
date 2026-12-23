@@ -20,19 +20,21 @@ public class ReceiverEngine {
     public record ReceiveResult(IntegrityReport report, UnreliableChannel.ReceivedDatagram finPacket) {}
     static final int DEFAULT_RWND_BYTES = 1 << 20;
     static final int POLL_MS = 50;
-    static final long IDLE_TIMEOUT_MS = 10_000;
+    static final long IDLE_TIMEOUT_MS = 30_000;
     public ReceiveResult receiveFile(
             FileMetadata metadata,
             int expectedFirstSeq,
             UnreliableChannel channel,
             Path outputFilePath,
-            BoundedReceiveBuffer flowBuffer
+            BoundedReceiveBuffer flowBuffer,
+            Packet metaAck
     ) throws Exception {
         long totalSegs = (metadata.fileSizeBytes() + Packet.DEFAULT_MSS - 1) / Packet.DEFAULT_MSS;
         ReceivedDatagram fin;
         long unique;
         try (OutputStream os = new BufferedOutputStream(Files.newOutputStream(outputFilePath))) {
             Run run = new Run(metadata.mode(), expectedFirstSeq, channel, os, flowBuffer);
+            run.metaAck = metaAck;
             fin = run.loop();
             run.finish();
             unique = run.uniqueSegments;
@@ -53,12 +55,15 @@ public class ReceiverEngine {
         final TreeMap<Integer, byte[]> rawSegments;
         long uniqueSegments = 0;
         long pendingInFlowBuffer = 0;
+        Packet metaAck;
+        final int base;
         Run(TransferMode mode, int firstSeq, UnreliableChannel channel, OutputStream os, BoundedReceiveBuffer fb) {
             this.mode = mode;
             this.channel = channel;
             this.os = os;
             this.flowBuffer = fb;
             this.expected = firstSeq;
+            this.base = firstSeq - 1;
             this.reorder = mode == TransferMode.SR ? new ReorderBuffer(firstSeq) : null;
             this.rawSegments = mode == TransferMode.RAW ? new TreeMap<>() : null;
         }
@@ -77,12 +82,19 @@ public class ReceiverEngine {
                 lastActivity = System.nanoTime();
                 Packet p = d.packet();
                 if (!d.checksumValid()) {
-                    System.out.println("[CKSUM_ERR] " + (p != null ? "Seq #" + p.getSeqNum() + " " : "")
+                    System.out.println("[CKSUM_ERR] " + (p != null ? "Seq #" + (p.getSeqNum() - base) + " " : "")
                             + "corrupted -> packet discarded.");
                     continue;
                 }
                 if (p == null) continue;
                 if (p.hasFlag(Packet.FLAG_FIN)) return d;
+                if (p.hasFlag(Packet.FLAG_META)) {
+                    channel.send(metaAck, d.senderAddr(), d.senderPort(), false);
+                    continue;
+                }
+                if (p.hasFlag(Packet.FLAG_SYN)) {
+                    throw new IOException("previous transfer abandoned by sender");
+                }
                 if (p.hasFlag(Packet.FLAG_PROBE)) {
                     sendAck(d, mode == TransferMode.SR ? reorder.getRcvBase() - 1 : expected);
                     continue;
@@ -107,7 +119,7 @@ public class ReceiverEngine {
                 } else if (flowBuffer.offer(p.getPayload())) {
                     pendingInFlowBuffer += p.getPayload().length;
                 } else {
-                    System.out.println("[FLOW] receive buffer full -> Seq #" + seq + " not accepted, window = "
+                    System.out.println("[FLOW] receive buffer full -> Seq #" + (seq - base) + " not accepted, window = "
                             + flowBuffer.getAvailableBytes());
                     sendAck(d, expected);
                     return;
@@ -116,11 +128,11 @@ public class ReceiverEngine {
                 uniqueSegments++;
                 sendAck(d, expected);
             } else if (seq < expected) {
-                System.out.println("[DUPLICATE] Seq #" + seq + " already received -> resent ACK #" + expected + ".");
+                System.out.println("[DUPLICATE] Seq #" + (seq - base) + " already received -> resent ACK #" + (expected - base) + ".");
                 sendAck(d, expected);
             } else {
-                System.out.println("[OUT_OF_ORDER] Expected Seq #" + expected + ", got #" + seq
-                        + " -> discarded, resent ACK #" + expected + ".");
+                System.out.println("[OUT_OF_ORDER] Expected Seq #" + (expected - base) + ", got #" + (seq - base)
+                        + " -> discarded, resent ACK #" + (expected - base) + ".");
                 sendAck(d, expected);
             }
         }
@@ -129,13 +141,13 @@ public class ReceiverEngine {
             if (seq >= reorder.getRcvBase() && !reorder.isInWindow(seq)) return;
             sendAck(d, seq);
             if (reorder.isDuplicate(seq)) {
-                System.out.println("[DUPLICATE] Seq #" + seq + " already received -> resent ACK #" + seq + ".");
+                System.out.println("[DUPLICATE] Seq #" + (seq - base) + " already received -> resent ACK #" + (seq - base) + ".");
                 return;
             }
             int oldBase = reorder.getRcvBase();
             List<byte[]> ready = reorder.insertAndDrainContiguous(seq, p.getPayload());
             if (ready.isEmpty())
-                System.out.println("[REORDER_BUF] Seq #" + seq + " buffered (waiting for Seq #" + oldBase + ").");
+                System.out.println("[REORDER_BUF] Seq #" + (seq - base) + " buffered (waiting for Seq #" + (oldBase - base) + ").");
             for (byte[] chunk : ready) {
                 deliverBlocking(chunk);
                 uniqueSegments++;

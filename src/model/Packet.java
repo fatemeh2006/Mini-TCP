@@ -6,7 +6,7 @@ import java.nio.ByteOrder;
 
 public class Packet {
     public static final int HEADER_SIZE = 17;
-    public static final int DEFAULT_MSS = 500;
+    public static final int DEFAULT_MSS = 1000;
 
     public static final byte FLAG_SYN = 0x01;
     public static final byte FLAG_ACK = 0x02;

@@ -97,8 +97,8 @@ public class GbnSender implements TransferStrategy {
                         retransmit(channel, receiverHost, receiverPort, data, first, base, mss, retransmitted, stats);
                         bytesSent += segLen(data, base, mss);
                         stats.fastRtx++;
-                        System.out.println("[" + FAST_RTX_TAG + "] 3 dup ACKs for Seq #" + (first + base)
-                                + " -> [RETRANSMIT] Seq #" + (first + base)
+                        System.out.println("[FAST_RTX] 3 dup ACKs for Seq #" + (base + 1)
+                                + " -> [RETRANSMIT] Seq #" + (base + 1)
                                 + (cc != null ? String.format(" (ssthresh=%.1f MSS, cwnd=%.1f MSS)", cc.getSsthresh(), cc.getCwnd()) : ""));
                         if (cc != null) notifyCwnd(ml, elapsed(t0), cc, "FAST_RTX");
                     } else if (cc != null && cc.getState() == CongestionController.State.FAST_RECOVERY) {
@@ -119,7 +119,7 @@ public class GbnSender implements TransferStrategy {
                     bytesSent += segLen(data, i, mss);
                 }
                 System.out.printf("[TIMEOUT] Seq #%d (RTO = %.1f ms) -> [RETRANSMIT] Window Seq #%d..#%d%s%n",
-                        first + base, rtoMs, first + base, first + next - 1, cc != null ? " (cwnd reset to 1 MSS)" : "");
+                        base + 1, rtoMs, base + 1, next, cc != null ? " (cwnd reset to 1 MSS)" : "");
                 backoff = Math.min(backoff + 1, MAX_BACKOFF_SHIFT);
                 deadline = System.nanoTime() + rtoNs(rttEstimator, backoff);
                 if (cc != null) notifyCwnd(ml, elapsed(t0), cc, "TIMEOUT");

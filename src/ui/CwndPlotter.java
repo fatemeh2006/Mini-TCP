@@ -16,8 +16,6 @@ public class CwndPlotter {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        // Background
         g.setColor(new Color(248, 249, 250));
         g.fillRect(0, 0, width, height);
 
@@ -28,7 +26,6 @@ public class CwndPlotter {
         int plotW = width - padLeft - padRight;
         int plotH = height - padTop - padBottom;
 
-        // Plot Area background
         g.setColor(Color.WHITE);
         g.fillRect(padLeft, padTop, plotW, plotH);
         g.setColor(new Color(220, 224, 230));
@@ -47,7 +44,6 @@ public class CwndPlotter {
         double maxCwnd = history.stream().mapToDouble(d -> Math.max(d.cwndMss(), d.ssthreshMss())).max().orElse(20.0);
         maxCwnd = Math.max(maxCwnd * 1.15, 10.0);
 
-        // Grid lines
         g.setColor(new Color(235, 238, 242));
         for (int i = 1; i <= 5; i++) {
             int y = padTop + (int) (plotH * (1.0 - (double) i / 5));
@@ -56,7 +52,6 @@ public class CwndPlotter {
             g.drawLine(x, padTop, x, padTop + plotH);
         }
 
-        // Draw ssthresh (Orange dashed)
         g.setColor(new Color(230, 126, 34));
         Stroke dashed = new BasicStroke(2.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[]{6.0f, 6.0f}, 0.0f);
         Stroke solid = new BasicStroke(2.2f);
@@ -74,7 +69,6 @@ public class CwndPlotter {
             prevYSst = ySst;
         }
 
-        // Draw cwnd (Blue line)
         g.setStroke(solid);
         g.setColor(new Color(41, 128, 185));
         prevX = -1;
@@ -86,9 +80,8 @@ public class CwndPlotter {
                 g.drawLine(prevX, prevYCwnd, x, yCwnd);
             }
 
-            // Draw loss / event markers
-            if (dp.eventTag() != null && !dp.eventTag().isEmpty() && !dp.eventTag().equals("ACK")) {
-                g.setColor(new Color(231, 76, 60));
+            if ("TIMEOUT".equals(dp.eventTag()) || "FAST_RTX".equals(dp.eventTag())) {
+                g.setColor("TIMEOUT".equals(dp.eventTag()) ? new Color(231, 76, 60) : new Color(142, 68, 173));
                 g.fillOval(x - 3, yCwnd - 3, 6, 6);
                 g.setColor(new Color(41, 128, 185));
             }
@@ -97,7 +90,6 @@ public class CwndPlotter {
             prevYCwnd = yCwnd;
         }
 
-        // Title and Axes labels
         g.setFont(new Font("SansSerif", Font.BOLD, 16));
         g.setColor(new Color(44, 62, 80));
         g.drawString("TCP Congestion Window Evolution (cwnd & ssthresh)", padLeft, 35);
@@ -107,14 +99,25 @@ public class CwndPlotter {
         g.drawString("Time (seconds)", padLeft + plotW / 2 - 40, height - 20);
         g.drawString("MSS", 25, padTop - 10);
 
-        // Y-axis values
+        for (int i = 0; i <= 5; i++) {
+            int x = padLeft + (int) (plotW * (i / 5.0));
+            g.drawString(String.format("%.2f", maxTime * i / 5), x - 12, padTop + plotH + 18);
+        }
+        g.setColor(new Color(231, 76, 60));
+        g.fillOval(padLeft, 44, 8, 8);
+        g.setColor(Color.DARK_GRAY);
+        g.drawString("Timeout", padLeft + 14, 52);
+        g.setColor(new Color(142, 68, 173));
+        g.fillOval(padLeft + 80, 44, 8, 8);
+        g.setColor(Color.DARK_GRAY);
+        g.drawString("Fast Retransmit (3 dup ACKs)", padLeft + 94, 52);
+
         for (int i = 0; i <= 5; i++) {
             double val = (maxCwnd / 5) * i;
             int y = padTop + plotH - (int) ((val / maxCwnd) * plotH);
             g.drawString(String.format("%.0f", val), padLeft - 35, y + 5);
         }
 
-        // Legend
         g.setColor(new Color(41, 128, 185));
         g.fillRect(width - 250, 25, 15, 8);
         g.drawString("cwnd (MSS)", width - 230, 33);
@@ -165,7 +168,6 @@ public class CwndPlotter {
         }
         maxCwnd *= 1.15;
 
-        // Draw Tahoe (Green)
         if (tahoeHistory != null && !tahoeHistory.isEmpty()) {
             g.setColor(new Color(46, 204, 113));
             g.setStroke(new BasicStroke(2.0f));
@@ -179,7 +181,6 @@ public class CwndPlotter {
             }
         }
 
-        // Draw Reno (Blue)
         if (renoHistory != null && !renoHistory.isEmpty()) {
             g.setColor(new Color(52, 152, 219));
             g.setStroke(new BasicStroke(2.0f));
@@ -193,7 +194,6 @@ public class CwndPlotter {
             }
         }
 
-        // Headers & Legends
         g.setFont(new Font("SansSerif", Font.BOLD, 16));
         g.setColor(new Color(44, 62, 80));
         g.drawString("Congestion Control Comparison: TCP Reno vs TCP Tahoe", padLeft, 35);
