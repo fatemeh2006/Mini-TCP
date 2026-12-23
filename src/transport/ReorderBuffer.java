@@ -1,41 +1,37 @@
 package transport;
 
+import java.util.ArrayList;
 import java.util.List;
-
-/** مالک: [نفر ۲] | فاز ۲ (B2 - بافر بازچینی در ReceiverEngine برای حالت sr) */
+import java.util.TreeMap;
 public class ReorderBuffer {
+    public static final int DEFAULT_WINDOW_PACKETS = 1024;
     private int rcvBase;
-
+    private final int windowPackets;
+    private final TreeMap<Integer, byte[]> pending = new TreeMap<>();
     public ReorderBuffer(int initialExpectedSeq) {
+        this(initialExpectedSeq, DEFAULT_WINDOW_PACKETS);
+    }
+    public ReorderBuffer(int initialExpectedSeq, int windowPackets) {
         this.rcvBase = initialExpectedSeq;
+        this.windowPackets = windowPackets;
     }
-
     public int getRcvBase() { return rcvBase; }
-    
-    /**
-     * Check if sequence number is within the receive window
-     */
     public boolean isInWindow(int seqNum) {
-        // TODO: Implement window check based on window size
-        // For now, accepting any seqNum >= rcvBase
-        return seqNum >= rcvBase;
+        return seqNum >= rcvBase && (long) seqNum < (long) rcvBase + windowPackets;
     }
-    
-    /**
-     * Check if sequence number has already been received (duplicate)
-     */
     public boolean isDuplicate(int seqNum) {
-        // TODO: Implement duplicate detection
-        // For now, returning false (no duplicates tracked yet)
-        return false;
+        return seqNum < rcvBase || pending.containsKey(seqNum);
     }
-
-    /**
-     * TODO [نفر ۲ - فاز ۲ B2]:
-     * - ذخیره بسته خارج از ترتیب در بافر (اگر داخل پنجره دریافت باشد و تکراری نباشد)
-     * - هر زمان بسته با شماره rcvBase رسید، تمام بسته‌های پیوسته آماده را به ترتیب خارج کرده و برگرداند تا در فایل نوشته شوند.
-     */
+    public int bufferedCount() { return pending.size(); }
     public List<byte[]> insertAndDrainContiguous(int seqNum, byte[] payload) {
-        throw new UnsupportedOperationException("TODO [نفر ۲ - فاز ۲]");
+        List<byte[]> ready = new ArrayList<>();
+        if (!isInWindow(seqNum) || pending.containsKey(seqNum)) return ready;
+        pending.put(seqNum, payload);
+        byte[] chunk;
+        while ((chunk = pending.remove(rcvBase)) != null) {
+            ready.add(chunk);
+            rcvBase++;
+        }
+        return ready;
     }
 }
