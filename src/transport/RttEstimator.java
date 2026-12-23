@@ -15,21 +15,17 @@ public class RttEstimator {
 
     public synchronized void recordSample(double sampleRttMs) {
         if (!hasSample) {
-
             estRttMs = sampleRttMs;
-            devRttMs = 0.0;
+            devRttMs = sampleRttMs / 2.0;
             hasSample = true;
         } else {
-
             devRttMs = (1.0 - BETA) * devRttMs + BETA * Math.abs(sampleRttMs - estRttMs);
             estRttMs = (1.0 - ALPHA) * estRttMs + ALPHA * sampleRttMs;
         }
-
         backoffMultiplier = 1;
     }
 
     public synchronized void onTimeout() {
-
         backoffMultiplier = Math.min(backoffMultiplier * 2, 64);
     }
 

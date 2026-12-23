@@ -39,6 +39,9 @@ public class Packet {
     }
 
     public byte[] toBytes() {
+        if (payloadLength > 0xFFFF) {
+            throw new IllegalArgumentException("Payload too large for uint16 length field: " + payloadLength);
+        }
         int totalLength = HEADER_SIZE + payloadLength;
         byte[] raw = new byte[totalLength];
         ByteBuffer buf = ByteBuffer.wrap(raw).order(ByteOrder.BIG_ENDIAN);

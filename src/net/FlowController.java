@@ -47,20 +47,18 @@ public class FlowController {
             return;
         }
 
-        System.out.println("[FLOW] Window is zero. Entering Zero-Window Probing mode...");
-
+        System.out.println("[FLOW] Receiver advertised rwnd = 0 -> pausing data transmission");
         InetAddress targetAddress = InetAddress.getByName(targetHost);
 
         Packet probePacket = new Packet(
                 probeSeqNum,
                 0,
-                (byte) Packet.FLAG_PROBE,
+                Packet.FLAG_PROBE,
                 0,
                 new byte[0]);
 
         while (isZeroWindow()) {
-            System.out.println("[FLOW] Sending Zero-Window Probe (seq=" + probeSeqNum + ")...");
-
+            System.out.println("[FLOW] Sending Zero Window Probe...");
             channel.send(probePacket, targetAddress, targetPort, false);
 
             long waitStart = System.currentTimeMillis();
@@ -73,15 +71,14 @@ public class FlowController {
                     UnreliableChannel.ReceivedDatagram rd = channel.receive(remainingTimeout);
                     if (rd != null && rd.packet() != null && rd.checksumValid()) {
                         Packet ackPkt = rd.packet();
-
                         updateRwnd(ackPkt.getWindow());
                         if (!isZeroWindow()) {
-                            System.out.println("[FLOW] Window opened! New rwnd = " + getRwndBytes() + " bytes.");
+                            System.out.println("[FLOW] Receiver advertised rwnd = " + getRwndBytes()
+                                    + " -> resuming transmission");
                             return;
                         }
                     }
                 } catch (SocketTimeoutException e) {
-
                     break;
                 }
             }
