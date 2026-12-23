@@ -27,7 +27,7 @@ public class BoundedReceiveBuffer {
         return true;
     }
 
-    public synchronized byte[] poll() {
+    public byte[] poll() {
         if (slowReadDelayMs > 0) {
             try {
                 Thread.sleep(slowReadDelayMs);
@@ -37,15 +37,17 @@ public class BoundedReceiveBuffer {
             }
         }
 
-        if (buffer.isEmpty()) {
-            return null;
+        synchronized (this) {
+            if (buffer.isEmpty()) {
+                return null;
+            }
+            byte[] data = buffer.poll();
+            if (data != null) {
+                currentSize -= data.length;
+                notifyAll();
+            }
+            return data;
         }
-        byte[] data = buffer.poll();
-        if (data != null) {
-            currentSize -= data.length;
-            notifyAll();
-        }
-        return data;
     }
 
     public synchronized int getAvailableBytes() {

@@ -8,6 +8,8 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.*;
 
@@ -19,6 +21,7 @@ public class UnreliableChannel {
     private final DatagramSocket socket;
     private volatile ChannelConfig config;
     private final ScheduledExecutorService scheduler;
+    private final List<ScheduledFuture<?>> pendingTasks = new CopyOnWriteArrayList<>();
     private final Random random;
 
     public UnreliableChannel(DatagramSocket socket, ChannelConfig config) {
@@ -40,21 +43,23 @@ public class UnreliableChannel {
             throws IOException {
 
         byte[] rawBytes = packet.toBytes();
-        long delayMs = config.delayMs();
+        long delayMs = Math.max(0L, config.delayMs());
 
         if (applyDataFaults) {
-
             if (config.lossRate() > 0 && random.nextDouble() < config.lossRate()) {
+                System.out.println("[LOSS] Seq #" + packet.getSeqNum() + " dropped by channel");
                 return;
             }
 
             if (config.corruptRate() > 0 && random.nextDouble() < config.corruptRate()) {
                 rawBytes = rawBytes.clone();
                 corruptRandomBit(rawBytes);
+                System.out.println("[CORRUPT] Seq #" + packet.getSeqNum() + " bit flipped by channel");
             }
 
             if (config.reorderRate() > 0 && random.nextDouble() < config.reorderRate()) {
-                delayMs += Math.max(50, config.delayMs() + random.nextInt(100));
+                long extra = 40L + random.nextInt(80);
+                delayMs = (delayMs > 0 ? delayMs : 10L) + extra;
             }
         }
 
@@ -71,7 +76,9 @@ public class UnreliableChannel {
         };
 
         if (delayMs > 0) {
-            scheduler.schedule(transmitTask, delayMs, TimeUnit.MILLISECONDS);
+            ScheduledFuture<?> future = scheduler.schedule(transmitTask, delayMs, TimeUnit.MILLISECONDS);
+            pendingTasks.add(future);
+            scheduler.schedule(() -> pendingTasks.remove(future), delayMs + 20, TimeUnit.MILLISECONDS);
         } else {
             transmitTask.run();
         }
@@ -97,15 +104,18 @@ public class UnreliableChannel {
     }
 
     public void flushPending() {
-        try {
-            scheduler.shutdown();
-            if (!scheduler.awaitTermination(config.delayMs() * 2L + 200, TimeUnit.MILLISECONDS)) {
-                scheduler.shutdownNow();
+        List<ScheduledFuture<?>> snapshot = new ArrayList<>(pendingTasks);
+        long deadline = System.currentTimeMillis() + Math.max(300L, config.delayMs() * 2L + 300L);
+        for (ScheduledFuture<?> f : snapshot) {
+            long remaining = deadline - System.currentTimeMillis();
+            if (remaining <= 0)
+                break;
+            try {
+                f.get(remaining, TimeUnit.MILLISECONDS);
+            } catch (Exception ignored) {
             }
-        } catch (InterruptedException e) {
-            scheduler.shutdownNow();
-            Thread.currentThread().interrupt();
         }
+        pendingTasks.removeIf(ScheduledFuture::isDone);
     }
 
     public void shutdown() {
