@@ -17,27 +17,21 @@ public class UnreliableChannel {
 
     public record ReceivedDatagram(Packet packet, InetAddress senderAddr, int senderPort, boolean checksumValid) {
     }
-
     private static final long REORDER_HOLD_MS = 15;
-
     private final DatagramSocket socket;
     private volatile ChannelConfig config;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private final List<ScheduledFuture<?>> pendingTasks = new CopyOnWriteArrayList<>();
     private final Random random;
-
     private Runnable held;
     private int heldSeq;
-
     private volatile int seqBase = 0;
     private volatile int dataAttempts = 0;
     private volatile long dataBytes = 0;
     private volatile long firstDataNanos = 0;
-
     public UnreliableChannel(DatagramSocket socket, ChannelConfig config) {
         this(socket, config, new Random());
     }
-
     public UnreliableChannel(DatagramSocket socket, ChannelConfig config, Random random) {
         this.socket = socket;
         this.config = config;
@@ -69,6 +63,7 @@ public class UnreliableChannel {
         long delayMs = Math.max(0L, config.delayMs());
         int seq = packet.getSeqNum() - seqBase;
         boolean reorder = false;
+        int fate = 0;
 
         if (applyDataFaults) {
             if (firstDataNanos == 0) firstDataNanos = System.nanoTime();
@@ -77,14 +72,18 @@ public class UnreliableChannel {
 
             if (config.lossRate() > 0 && random.nextDouble() < config.lossRate()) {
                 System.out.println("[LOSS] Seq #" + seq + " dropped by channel");
+                tap(packet, applyDataFaults, 1);
                 return;
             }
             if (config.corruptRate() > 0 && random.nextDouble() < config.corruptRate()) {
                 corruptRandomBit(rawBytes);
+                fate = 2;
                 System.out.println("[CORRUPT] Seq #" + seq + " bit flipped by channel");
             }
             reorder = config.reorderRate() > 0 && random.nextDouble() < config.reorderRate();
         }
+
+        tap(packet, applyDataFaults, reorder && held == null ? 3 : fate);
 
         final byte[] bytesToSend = rawBytes;
         final long delay = delayMs;
@@ -105,6 +104,10 @@ public class UnreliableChannel {
             held = null;
             h.run();
         }
+    }
+
+    private void tap(Packet p, boolean data, int fate) {
+        Tap.emit(new Tap.Ev(data, p.getFlags(), p.getSeqNum(), p.getAckNum(), socket.getLocalPort(), fate, 0, 0, null));
     }
 
     private synchronized void releaseHeld(Runnable expected) {

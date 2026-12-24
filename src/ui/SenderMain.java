@@ -23,8 +23,8 @@ public class SenderMain implements MetricsListener {
     private final int targetPort;
     private boolean tahoe = false;
     private LiveDashboard activeDashboard = null;
-    private final List<CwndPlotter.DataPoint> cwndHistory = Collections.synchronizedList(new ArrayList<>());
 
+    final List<CwndPlotter.DataPoint> cwndHistory = Collections.synchronizedList(new ArrayList<>());
     public SenderMain(String host, int port) {
         this.targetHost = host;
         this.targetPort = port;
@@ -137,7 +137,7 @@ public class SenderMain implements MetricsListener {
         return f.isFile() && f.canRead();
     }
 
-    private void handleSend(String[] parts) {
+    void handleSend(String[] parts) {
         TransferMode activeMode;
         ChannelConfig config;
         File file;
@@ -157,7 +157,7 @@ public class SenderMain implements MetricsListener {
         printResultBlock(executeTransfer(file, activeMode, config, cc, new Random()));
     }
 
-    private void handleCompareCc(String[] parts) {
+    void handleCompareCc(String[] parts) {
         File file;
         ChannelConfig config;
         try {
@@ -300,12 +300,15 @@ public class SenderMain implements MetricsListener {
         }
         return HexFormat.of().formatHex(digest.digest());
     }
+
     @Override
     public void onCwndChanged(double elapsedSec, double cwndBytes, double ssthreshBytes,
                               CongestionController.State state, String eventTag) {
         double cwndMss = cwndBytes / Packet.DEFAULT_MSS;
         double ssthreshMss = ssthreshBytes / Packet.DEFAULT_MSS;
         cwndHistory.add(new CwndPlotter.DataPoint(elapsedSec, cwndMss, ssthreshMss, eventTag));
+
+        net.Tap.emit(new net.Tap.Ev(false, 0, 0, 0, 0, 0, cwndMss, ssthreshMss, null));
 
         if (activeDashboard != null) {
             activeDashboard.onCwndChanged(0, cwndMss, ssthreshMss, state, eventTag);
