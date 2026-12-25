@@ -7,6 +7,8 @@ import java.net.SocketTimeoutException;
 
 public class FlowController {
 
+    private static final int MAX_UNANSWERED_PROBES = 10;
+
     private int advertisedRwndBytes;
     private final boolean enabled;
 
@@ -57,7 +59,10 @@ public class FlowController {
                 0,
                 new byte[0]);
 
+        int unanswered = 0;
         while (isZeroWindow()) {
+            if (++unanswered > MAX_UNANSWERED_PROBES)
+                throw new IOException("CONNECTION_ERROR: no reply to Zero Window Probe");
             System.out.println("[FLOW] Sending Zero Window Probe...");
             channel.send(probePacket, targetAddress, targetPort, false);
 
@@ -71,6 +76,8 @@ public class FlowController {
                     UnreliableChannel.ReceivedDatagram rd = channel.receive(remainingTimeout);
                     if (rd != null && rd.packet() != null && rd.checksumValid()) {
                         Packet ackPkt = rd.packet();
+                        if (!ackPkt.hasFlag(Packet.FLAG_ACK)) continue;
+                        unanswered = 0;
                         updateRwnd(ackPkt.getWindow());
                         if (!isZeroWindow()) {
                             System.out.println("[FLOW] Receiver advertised rwnd = " + getRwndBytes()

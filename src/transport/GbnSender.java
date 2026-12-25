@@ -47,7 +47,9 @@ public class GbnSender implements TransferStrategy {
 
         if (cc != null) notifyCwnd(ml, 0, cc, "START");
         while (base < total) {
-            long rwndPackets = ((long) fc.getRwndBytes() + mss - 1) / mss;
+            // W = min(cwnd, rwnd), counted in whole segments that fit inside rwnd
+            long rwndPackets = fc.getRwndBytes() / mss;
+            if (total > 0 && data.length - base * (long) mss <= fc.getRwndBytes()) rwndPackets = total - base;
             int window = (int) Math.max(0, Math.min(cc != null ? cc.getWindowSize() : FIXED_WINDOW_PACKETS, rwndPackets));
             if (window == 0 && base == next) {
                 fc.waitForWindowOpen(channel, receiverHost.getHostAddress(), receiverPort, first + next, PROBE_INTERVAL_MS);

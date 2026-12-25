@@ -17,6 +17,9 @@ public class ReceiverMain {
     public static void main(String[] args) {
         Locale.setDefault(Locale.US);
         int port = 9000;
+        // Optional B1 demo settings (JVM properties), e.g. java -Drwnd=4096 -DreadDelay=20 ui.ReceiverMain
+        int rwndBytes = Math.max(model.Packet.DEFAULT_MSS, Integer.getInteger("rwnd", 64 * 1024));
+        int readDelayMs = Math.max(0, Integer.getInteger("readDelay", 0));
         ChannelConfig perfectConfig = new ChannelConfig(0.0, 0.0, 0, 0.0);
         try (DatagramSocket socket = new DatagramSocket(port)) {
             UnreliableChannel channel = new UnreliableChannel(socket, perfectConfig);
@@ -41,7 +44,7 @@ public class ReceiverMain {
 
                     ReceiverEngine.ReceiveResult result = engine.receiveFile(
                             meta, session.clientIsn() + 1, channel, target,
-                            new BoundedReceiveBuffer(64 * 1024, 0), connManager.getLastMetaAck());
+                            new BoundedReceiveBuffer(rwndBytes, readDelayMs), connManager.getLastMetaAck());
 
                     double rto = Math.max(1000, 4.0 * meta.returnDelayMs() + 200);
                     connManager.serverHandleTeardown(channel, result.finPacket(), result.report(), rto);

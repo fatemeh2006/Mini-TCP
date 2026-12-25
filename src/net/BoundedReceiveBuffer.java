@@ -27,27 +27,40 @@ public class BoundedReceiveBuffer {
         return true;
     }
 
-    public byte[] poll() {
-        if (slowReadDelayMs > 0) {
-            try {
-                Thread.sleep(slowReadDelayMs);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return null;
-            }
-        }
-
+    /** Waits for the next chunk (slow application reader). The chunk keeps its space until release(). */
+    public byte[] take() throws InterruptedException {
         synchronized (this) {
-            if (buffer.isEmpty()) {
-                return null;
-            }
-            byte[] data = buffer.poll();
-            if (data != null) {
-                currentSize -= data.length;
-                notifyAll();
-            }
-            return data;
+            while (buffer.isEmpty()) wait();
         }
+        if (slowReadDelayMs > 0) Thread.sleep(slowReadDelayMs);
+        synchronized (this) {
+            return buffer.peek();
+        }
+    }
+
+    /** Frees the space of the chunk returned by take(), after it has been consumed. */
+    public synchronized void release() {
+        byte[] data = buffer.poll();
+        if (data != null) {
+            currentSize -= data.length;
+            notifyAll();
+        }
+    }
+
+    /** Window to advertise: 0 when not even one full segment fits (avoids silly window). */
+    public synchronized int getAdvertisedWindow(int mss) {
+        int free = capacityBytes - currentSize;
+        return free < mss ? 0 : free;
+    }
+
+    public synchronized boolean awaitEmpty(long timeoutMs) throws InterruptedException {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (currentSize > 0) {
+            long left = deadline - System.currentTimeMillis();
+            if (left <= 0) return false;
+            wait(left);
+        }
+        return true;
     }
 
     public synchronized int getAvailableBytes() {

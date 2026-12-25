@@ -1,0 +1,1679 @@
+T1 : 
+Mini-TCP Sender ready.
+Enter command: send sample.bin raw 0.1 0 0 0
+[LOSS] Seq #1 dropped by channel
+[LOSS] Seq #6 dropped by channel
+[LOSS] Seq #19 dropped by channel
+[LOSS] Seq #30 dropped by channel
+[LOSS] Seq #36 dropped by channel
+[LOSS] Seq #40 dropped by channel
+[LOSS] Seq #41 dropped by channel
+[LOSS] Seq #47 dropped by channel
+[LOSS] Seq #50 dropped by channel
+[LOSS] Seq #57 dropped by channel
+[LOSS] Seq #59 dropped by channel
+[LOSS] Seq #60 dropped by channel
+[LOSS] Seq #76 dropped by channel
+[LOSS] Seq #78 dropped by channel
+[LOSS] Seq #79 dropped by channel
+[LOSS] Seq #80 dropped by channel
+[LOSS] Seq #82 dropped by channel
+[LOSS] Seq #100 dropped by channel
+[LOSS] Seq #112 dropped by channel
+[LOSS] Seq #124 dropped by channel
+[LOSS] Seq #139 dropped by channel
+[LOSS] Seq #140 dropped by channel
+[LOSS] Seq #146 dropped by channel
+[LOSS] Seq #149 dropped by channel
+[LOSS] Seq #150 dropped by channel
+[LOSS] Seq #156 dropped by channel
+[LOSS] Seq #170 dropped by channel
+[LOSS] Seq #174 dropped by channel
+[LOSS] Seq #179 dropped by channel
+[LOSS] Seq #180 dropped by channel
+[LOSS] Seq #185 dropped by channel
+[LOSS] Seq #186 dropped by channel
+[LOSS] Seq #190 dropped by channel
+[LOSS] Seq #196 dropped by channel
+[LOSS] Seq #203 dropped by channel
+[LOSS] Seq #204 dropped by channel
+[LOSS] Seq #222 dropped by channel
+[LOSS] Seq #235 dropped by channel
+[LOSS] Seq #238 dropped by channel
+[LOSS] Seq #242 dropped by channel
+[LOSS] Seq #243 dropped by channel
+[LOSS] Seq #244 dropped by channel
+[LOSS] Seq #249 dropped by channel
+[LOSS] Seq #251 dropped by channel
+[LOSS] Seq #263 dropped by channel
+[LOSS] Seq #269 dropped by channel
+[LOSS] Seq #270 dropped by channel
+[LOSS] Seq #273 dropped by channel
+[LOSS] Seq #276 dropped by channel
+[LOSS] Seq #277 dropped by channel
+[LOSS] Seq #280 dropped by channel
+[LOSS] Seq #295 dropped by channel
+[LOSS] Seq #300 dropped by channel
+[LOSS] Seq #307 dropped by channel
+[LOSS] Seq #310 dropped by channel
+[LOSS] Seq #327 dropped by channel
+[LOSS] Seq #365 dropped by channel
+[LOSS] Seq #379 dropped by channel
+[LOSS] Seq #389 dropped by channel
+[LOSS] Seq #393 dropped by channel
+[LOSS] Seq #397 dropped by channel
+[LOSS] Seq #408 dropped by channel
+[LOSS] Seq #410 dropped by channel
+[LOSS] Seq #435 dropped by channel
+[LOSS] Seq #452 dropped by channel
+[LOSS] Seq #458 dropped by channel
+Mode            : raw
+Status          : OK
+File            : sample.bin (512000 bytes)
+Packets Sent    : 512 (Retransmissions: 0, FastRtx: 0, Timeouts: 0)
+Completion Time : 0.17 s
+Throughput      : 2992.83 KiB/s | Goodput: 2607.03 KiB/s
+Final EstRTT    : - | Final RTO: -
+Integrity       : MISMATCH
+___________________________________________________________________________
+Receive :
+Mini-TCP Receiver ready on port 9000.
+Saved recv_sample.bin (446000 bytes - missing 66 packets).
+_____________________________________________________________________________________________________________
+T2:
+
+Enter command: send sample.bin gbn 0 0 0 0
+[CONN] SYN -> SYN-ACK -> ACK (ESTABLISHED)
+[CONN] FIN -> ACK -> FIN -> ACK (TIME_WAIT -> CLOSED)
+Mode            : gbn
+Status          : OK
+File            : sample.bin (512000 bytes)
+Packets Sent    : 512 (Retransmissions: 0, FastRtx: 0, Timeouts: 0)
+Completion Time : 0.05 s
+Throughput      : 10942.55 KiB/s | Goodput: 10942.55 KiB/s
+Final EstRTT    : 1.7 ms | Final RTO: 50.0 ms
+Integrity       : MATCH
+
+
+Receive :
+Saved recv_sample.bin (512000 bytes).
+
+______________________________________________________________________________________________________________
+
+T3 :
+
+Enter command:  send sample.bin stop_and_wait 0.1 0 10 0
+[CONN] SYN -> SYN-ACK -> ACK (ESTABLISHED)
+[LOSS] Seq #2 dropped by channel
+[TIMEOUT] Seq #2 (RTO = 89 ms) -> [RETRANSMIT] Seq #2
+[ACK] Seq #2 confirmed
+[LOSS] Seq #24 dropped by channel
+[TIMEOUT] Seq #24 (RTO = 50 ms) -> [RETRANSMIT] Seq #24
+[LOSS] Seq #24 dropped by channel
+[TIMEOUT] Seq #24 (RTO = 100 ms) -> [RETRANSMIT] Seq #24
+[ACK] Seq #24 confirmed
+[LOSS] Seq #44 dropped by channel
+[TIMEOUT] Seq #44 (RTO = 50 ms) -> [RETRANSMIT] Seq #44
+[ACK] Seq #44 confirmed
+[LOSS] Seq #47 dropped by channel
+[TIMEOUT] Seq #47 (RTO = 50 ms) -> [RETRANSMIT] Seq #47
+[ACK] Seq #47 confirmed
+[LOSS] Seq #58 dropped by channel
+[TIMEOUT] Seq #58 (RTO = 50 ms) -> [RETRANSMIT] Seq #58
+[ACK] Seq #58 confirmed
+[LOSS] Seq #71 dropped by channel
+[TIMEOUT] Seq #71 (RTO = 50 ms) -> [RETRANSMIT] Seq #71
+[ACK] Seq #71 confirmed
+[LOSS] Seq #72 dropped by channel
+[TIMEOUT] Seq #72 (RTO = 50 ms) -> [RETRANSMIT] Seq #72
+[ACK] Seq #72 confirmed
+[LOSS] Seq #89 dropped by channel
+[TIMEOUT] Seq #89 (RTO = 50 ms) -> [RETRANSMIT] Seq #89
+[ACK] Seq #89 confirmed
+[LOSS] Seq #114 dropped by channel
+[TIMEOUT] Seq #114 (RTO = 50 ms) -> [RETRANSMIT] Seq #114
+[ACK] Seq #114 confirmed
+[LOSS] Seq #118 dropped by channel
+[TIMEOUT] Seq #118 (RTO = 50 ms) -> [RETRANSMIT] Seq #118
+[ACK] Seq #118 confirmed
+[LOSS] Seq #121 dropped by channel
+[TIMEOUT] Seq #121 (RTO = 50 ms) -> [RETRANSMIT] Seq #121
+[ACK] Seq #121 confirmed
+[LOSS] Seq #127 dropped by channel
+[TIMEOUT] Seq #127 (RTO = 50 ms) -> [RETRANSMIT] Seq #127
+[LOSS] Seq #127 dropped by channel
+[TIMEOUT] Seq #127 (RTO = 100 ms) -> [RETRANSMIT] Seq #127
+[ACK] Seq #127 confirmed
+[LOSS] Seq #134 dropped by channel
+[TIMEOUT] Seq #134 (RTO = 50 ms) -> [RETRANSMIT] Seq #134
+[ACK] Seq #134 confirmed
+[LOSS] Seq #142 dropped by channel
+[TIMEOUT] Seq #142 (RTO = 50 ms) -> [RETRANSMIT] Seq #142
+[ACK] Seq #142 confirmed
+[LOSS] Seq #143 dropped by channel
+[TIMEOUT] Seq #143 (RTO = 50 ms) -> [RETRANSMIT] Seq #143
+[LOSS] Seq #143 dropped by channel
+[TIMEOUT] Seq #143 (RTO = 100 ms) -> [RETRANSMIT] Seq #143
+[ACK] Seq #143 confirmed
+[LOSS] Seq #148 dropped by channel
+[TIMEOUT] Seq #148 (RTO = 50 ms) -> [RETRANSMIT] Seq #148
+[ACK] Seq #148 confirmed
+[LOSS] Seq #155 dropped by channel
+[TIMEOUT] Seq #155 (RTO = 50 ms) -> [RETRANSMIT] Seq #155
+[ACK] Seq #155 confirmed
+[LOSS] Seq #157 dropped by channel
+[TIMEOUT] Seq #157 (RTO = 50 ms) -> [RETRANSMIT] Seq #157
+[ACK] Seq #157 confirmed
+[LOSS] Seq #164 dropped by channel
+[TIMEOUT] Seq #164 (RTO = 50 ms) -> [RETRANSMIT] Seq #164
+[ACK] Seq #164 confirmed
+[LOSS] Seq #172 dropped by channel
+[TIMEOUT] Seq #172 (RTO = 50 ms) -> [RETRANSMIT] Seq #172
+[ACK] Seq #172 confirmed
+[LOSS] Seq #179 dropped by channel
+[TIMEOUT] Seq #179 (RTO = 50 ms) -> [RETRANSMIT] Seq #179
+[ACK] Seq #179 confirmed
+[LOSS] Seq #185 dropped by channel
+[TIMEOUT] Seq #185 (RTO = 50 ms) -> [RETRANSMIT] Seq #185
+[ACK] Seq #185 confirmed
+[LOSS] Seq #207 dropped by channel
+[TIMEOUT] Seq #207 (RTO = 50 ms) -> [RETRANSMIT] Seq #207
+[ACK] Seq #207 confirmed
+[LOSS] Seq #218 dropped by channel
+[TIMEOUT] Seq #218 (RTO = 50 ms) -> [RETRANSMIT] Seq #218
+[LOSS] Seq #218 dropped by channel
+[TIMEOUT] Seq #218 (RTO = 100 ms) -> [RETRANSMIT] Seq #218
+[ACK] Seq #218 confirmed
+[LOSS] Seq #229 dropped by channel
+[TIMEOUT] Seq #229 (RTO = 50 ms) -> [RETRANSMIT] Seq #229
+[LOSS] Seq #229 dropped by channel
+[TIMEOUT] Seq #229 (RTO = 100 ms) -> [RETRANSMIT] Seq #229
+[ACK] Seq #229 confirmed
+[LOSS] Seq #231 dropped by channel
+[TIMEOUT] Seq #231 (RTO = 50 ms) -> [RETRANSMIT] Seq #231
+[ACK] Seq #231 confirmed
+[LOSS] Seq #233 dropped by channel
+[TIMEOUT] Seq #233 (RTO = 50 ms) -> [RETRANSMIT] Seq #233
+[ACK] Seq #233 confirmed
+[LOSS] Seq #255 dropped by channel
+[TIMEOUT] Seq #255 (RTO = 50 ms) -> [RETRANSMIT] Seq #255
+[ACK] Seq #255 confirmed
+[LOSS] Seq #262 dropped by channel
+[TIMEOUT] Seq #262 (RTO = 50 ms) -> [RETRANSMIT] Seq #262
+[ACK] Seq #262 confirmed
+[LOSS] Seq #267 dropped by channel
+[TIMEOUT] Seq #267 (RTO = 50 ms) -> [RETRANSMIT] Seq #267
+[ACK] Seq #267 confirmed
+[LOSS] Seq #280 dropped by channel
+[TIMEOUT] Seq #280 (RTO = 50 ms) -> [RETRANSMIT] Seq #280
+[ACK] Seq #280 confirmed
+[LOSS] Seq #302 dropped by channel
+[TIMEOUT] Seq #302 (RTO = 50 ms) -> [RETRANSMIT] Seq #302
+[ACK] Seq #302 confirmed
+[LOSS] Seq #327 dropped by channel
+[TIMEOUT] Seq #327 (RTO = 50 ms) -> [RETRANSMIT] Seq #327
+[ACK] Seq #327 confirmed
+[LOSS] Seq #330 dropped by channel
+[TIMEOUT] Seq #330 (RTO = 50 ms) -> [RETRANSMIT] Seq #330
+[ACK] Seq #330 confirmed
+[LOSS] Seq #346 dropped by channel
+[TIMEOUT] Seq #346 (RTO = 50 ms) -> [RETRANSMIT] Seq #346
+[ACK] Seq #346 confirmed
+[LOSS] Seq #352 dropped by channel
+[TIMEOUT] Seq #352 (RTO = 50 ms) -> [RETRANSMIT] Seq #352
+[ACK] Seq #352 confirmed
+[LOSS] Seq #353 dropped by channel
+[TIMEOUT] Seq #353 (RTO = 50 ms) -> [RETRANSMIT] Seq #353
+[ACK] Seq #353 confirmed
+[LOSS] Seq #363 dropped by channel
+[TIMEOUT] Seq #363 (RTO = 50 ms) -> [RETRANSMIT] Seq #363
+[ACK] Seq #363 confirmed
+[LOSS] Seq #364 dropped by channel
+[TIMEOUT] Seq #364 (RTO = 50 ms) -> [RETRANSMIT] Seq #364
+[ACK] Seq #364 confirmed
+[LOSS] Seq #373 dropped by channel
+[TIMEOUT] Seq #373 (RTO = 50 ms) -> [RETRANSMIT] Seq #373
+[ACK] Seq #373 confirmed
+[LOSS] Seq #385 dropped by channel
+[TIMEOUT] Seq #385 (RTO = 50 ms) -> [RETRANSMIT] Seq #385
+[ACK] Seq #385 confirmed
+[LOSS] Seq #388 dropped by channel
+[TIMEOUT] Seq #388 (RTO = 50 ms) -> [RETRANSMIT] Seq #388
+[ACK] Seq #388 confirmed
+[LOSS] Seq #390 dropped by channel
+[TIMEOUT] Seq #390 (RTO = 50 ms) -> [RETRANSMIT] Seq #390
+[ACK] Seq #390 confirmed
+[LOSS] Seq #394 dropped by channel
+[TIMEOUT] Seq #394 (RTO = 50 ms) -> [RETRANSMIT] Seq #394
+[LOSS] Seq #394 dropped by channel
+[TIMEOUT] Seq #394 (RTO = 100 ms) -> [RETRANSMIT] Seq #394
+[ACK] Seq #394 confirmed
+[LOSS] Seq #395 dropped by channel
+[TIMEOUT] Seq #395 (RTO = 50 ms) -> [RETRANSMIT] Seq #395
+[ACK] Seq #395 confirmed
+[LOSS] Seq #403 dropped by channel
+[TIMEOUT] Seq #403 (RTO = 50 ms) -> [RETRANSMIT] Seq #403
+[ACK] Seq #403 confirmed
+[LOSS] Seq #410 dropped by channel
+[TIMEOUT] Seq #410 (RTO = 50 ms) -> [RETRANSMIT] Seq #410
+[ACK] Seq #410 confirmed
+[LOSS] Seq #411 dropped by channel
+[TIMEOUT] Seq #411 (RTO = 50 ms) -> [RETRANSMIT] Seq #411
+[ACK] Seq #411 confirmed
+[LOSS] Seq #413 dropped by channel
+[TIMEOUT] Seq #413 (RTO = 50 ms) -> [RETRANSMIT] Seq #413
+[ACK] Seq #413 confirmed
+[LOSS] Seq #414 dropped by channel
+[TIMEOUT] Seq #414 (RTO = 50 ms) -> [RETRANSMIT] Seq #414
+[ACK] Seq #414 confirmed
+[LOSS] Seq #415 dropped by channel
+[TIMEOUT] Seq #415 (RTO = 50 ms) -> [RETRANSMIT] Seq #415
+[ACK] Seq #415 confirmed
+[LOSS] Seq #416 dropped by channel
+[TIMEOUT] Seq #416 (RTO = 50 ms) -> [RETRANSMIT] Seq #416
+[ACK] Seq #416 confirmed
+[LOSS] Seq #420 dropped by channel
+[TIMEOUT] Seq #420 (RTO = 50 ms) -> [RETRANSMIT] Seq #420
+[ACK] Seq #420 confirmed
+[LOSS] Seq #423 dropped by channel
+[TIMEOUT] Seq #423 (RTO = 50 ms) -> [RETRANSMIT] Seq #423
+[ACK] Seq #423 confirmed
+[LOSS] Seq #429 dropped by channel
+[TIMEOUT] Seq #429 (RTO = 50 ms) -> [RETRANSMIT] Seq #429
+[LOSS] Seq #429 dropped by channel
+[TIMEOUT] Seq #429 (RTO = 100 ms) -> [RETRANSMIT] Seq #429
+[ACK] Seq #429 confirmed
+[LOSS] Seq #434 dropped by channel
+[TIMEOUT] Seq #434 (RTO = 50 ms) -> [RETRANSMIT] Seq #434
+[ACK] Seq #434 confirmed
+[LOSS] Seq #439 dropped by channel
+[TIMEOUT] Seq #439 (RTO = 50 ms) -> [RETRANSMIT] Seq #439
+[ACK] Seq #439 confirmed
+[LOSS] Seq #446 dropped by channel
+[TIMEOUT] Seq #446 (RTO = 50 ms) -> [RETRANSMIT] Seq #446
+[ACK] Seq #446 confirmed
+[LOSS] Seq #449 dropped by channel
+[TIMEOUT] Seq #449 (RTO = 50 ms) -> [RETRANSMIT] Seq #449
+[ACK] Seq #449 confirmed
+[LOSS] Seq #450 dropped by channel
+[TIMEOUT] Seq #450 (RTO = 50 ms) -> [RETRANSMIT] Seq #450
+[ACK] Seq #450 confirmed
+[LOSS] Seq #454 dropped by channel
+[TIMEOUT] Seq #454 (RTO = 50 ms) -> [RETRANSMIT] Seq #454
+[ACK] Seq #454 confirmed
+[LOSS] Seq #464 dropped by channel
+[TIMEOUT] Seq #464 (RTO = 50 ms) -> [RETRANSMIT] Seq #464
+[ACK] Seq #464 confirmed
+[LOSS] Seq #476 dropped by channel
+[TIMEOUT] Seq #476 (RTO = 50 ms) -> [RETRANSMIT] Seq #476
+[ACK] Seq #476 confirmed
+[LOSS] Seq #485 dropped by channel
+[TIMEOUT] Seq #485 (RTO = 50 ms) -> [RETRANSMIT] Seq #485
+[LOSS] Seq #485 dropped by channel
+[TIMEOUT] Seq #485 (RTO = 100 ms) -> [RETRANSMIT] Seq #485
+[ACK] Seq #485 confirmed
+[LOSS] Seq #498 dropped by channel
+[TIMEOUT] Seq #498 (RTO = 50 ms) -> [RETRANSMIT] Seq #498
+[ACK] Seq #498 confirmed
+[CONN] FIN -> ACK -> FIN -> ACK (TIME_WAIT -> CLOSED)
+Mode            : stop_and_wait
+Status          : OK
+File            : sample.bin (512000 bytes)
+Packets Sent    : 585 (Retransmissions: 73, FastRtx: 0, Timeouts: 73)
+Completion Time : 20.86 s
+Throughput      : 27.39 KiB/s | Goodput: 23.97 KiB/s
+Final EstRTT    : 30.9 ms | Final RTO: 50.0 ms
+Integrity       : MATCH
+
+Receive:
+Saved recv_sample.bin (512000 bytes).
+
+______________________________________________________________________________________
+
+T4:Enter command:  send sample.bin stop_and_wait 0 0.1 10 0
+[CONN] SYN -> SYN-ACK -> ACK (ESTABLISHED)
+[CORRUPT] Seq #3 bit flipped by channel
+[TIMEOUT] Seq #3 (RTO = 75 ms) -> [RETRANSMIT] Seq #3
+[ACK] Seq #3 confirmed
+[CORRUPT] Seq #8 bit flipped by channel
+[TIMEOUT] Seq #8 (RTO = 50 ms) -> [RETRANSMIT] Seq #8
+[ACK] Seq #8 confirmed
+[CORRUPT] Seq #27 bit flipped by channel
+[TIMEOUT] Seq #27 (RTO = 50 ms) -> [RETRANSMIT] Seq #27
+[CORRUPT] Seq #27 bit flipped by channel
+[TIMEOUT] Seq #27 (RTO = 100 ms) -> [RETRANSMIT] Seq #27
+[ACK] Seq #27 confirmed
+[CORRUPT] Seq #44 bit flipped by channel
+[TIMEOUT] Seq #44 (RTO = 50 ms) -> [RETRANSMIT] Seq #44
+[ACK] Seq #44 confirmed
+[CORRUPT] Seq #54 bit flipped by channel
+[TIMEOUT] Seq #54 (RTO = 50 ms) -> [RETRANSMIT] Seq #54
+[CORRUPT] Seq #54 bit flipped by channel
+[TIMEOUT] Seq #54 (RTO = 100 ms) -> [RETRANSMIT] Seq #54
+[ACK] Seq #54 confirmed
+[CORRUPT] Seq #57 bit flipped by channel
+[TIMEOUT] Seq #57 (RTO = 50 ms) -> [RETRANSMIT] Seq #57
+[ACK] Seq #57 confirmed
+[CORRUPT] Seq #63 bit flipped by channel
+[TIMEOUT] Seq #63 (RTO = 50 ms) -> [RETRANSMIT] Seq #63
+[ACK] Seq #63 confirmed
+[CORRUPT] Seq #70 bit flipped by channel
+[TIMEOUT] Seq #70 (RTO = 50 ms) -> [RETRANSMIT] Seq #70
+[CORRUPT] Seq #70 bit flipped by channel
+[TIMEOUT] Seq #70 (RTO = 100 ms) -> [RETRANSMIT] Seq #70
+[ACK] Seq #70 confirmed
+[CORRUPT] Seq #79 bit flipped by channel
+[TIMEOUT] Seq #79 (RTO = 50 ms) -> [RETRANSMIT] Seq #79
+[ACK] Seq #79 confirmed
+[CORRUPT] Seq #97 bit flipped by channel
+[TIMEOUT] Seq #97 (RTO = 50 ms) -> [RETRANSMIT] Seq #97
+[ACK] Seq #97 confirmed
+[CORRUPT] Seq #132 bit flipped by channel
+[TIMEOUT] Seq #132 (RTO = 54 ms) -> [RETRANSMIT] Seq #132
+[ACK] Seq #132 confirmed
+[CORRUPT] Seq #133 bit flipped by channel
+[TIMEOUT] Seq #133 (RTO = 54 ms) -> [RETRANSMIT] Seq #133
+[ACK] Seq #133 confirmed
+[CORRUPT] Seq #143 bit flipped by channel
+[TIMEOUT] Seq #143 (RTO = 50 ms) -> [RETRANSMIT] Seq #143
+[CORRUPT] Seq #143 bit flipped by channel
+[TIMEOUT] Seq #143 (RTO = 100 ms) -> [RETRANSMIT] Seq #143
+[ACK] Seq #143 confirmed
+[CORRUPT] Seq #155 bit flipped by channel
+[TIMEOUT] Seq #155 (RTO = 50 ms) -> [RETRANSMIT] Seq #155
+[ACK] Seq #155 confirmed
+[CORRUPT] Seq #167 bit flipped by channel
+[TIMEOUT] Seq #167 (RTO = 50 ms) -> [RETRANSMIT] Seq #167
+[ACK] Seq #167 confirmed
+[CORRUPT] Seq #180 bit flipped by channel
+[TIMEOUT] Seq #180 (RTO = 50 ms) -> [RETRANSMIT] Seq #180
+[ACK] Seq #180 confirmed
+[CORRUPT] Seq #185 bit flipped by channel
+[TIMEOUT] Seq #185 (RTO = 50 ms) -> [RETRANSMIT] Seq #185
+[ACK] Seq #185 confirmed
+[CORRUPT] Seq #206 bit flipped by channel
+[TIMEOUT] Seq #206 (RTO = 50 ms) -> [RETRANSMIT] Seq #206
+[ACK] Seq #206 confirmed
+[CORRUPT] Seq #208 bit flipped by channel
+[TIMEOUT] Seq #208 (RTO = 50 ms) -> [RETRANSMIT] Seq #208
+[ACK] Seq #208 confirmed
+[CORRUPT] Seq #213 bit flipped by channel
+[TIMEOUT] Seq #213 (RTO = 50 ms) -> [RETRANSMIT] Seq #213
+[ACK] Seq #213 confirmed
+[CORRUPT] Seq #234 bit flipped by channel
+[TIMEOUT] Seq #234 (RTO = 50 ms) -> [RETRANSMIT] Seq #234
+[CORRUPT] Seq #234 bit flipped by channel
+[TIMEOUT] Seq #234 (RTO = 100 ms) -> [RETRANSMIT] Seq #234
+[ACK] Seq #234 confirmed
+[CORRUPT] Seq #243 bit flipped by channel
+[TIMEOUT] Seq #243 (RTO = 50 ms) -> [RETRANSMIT] Seq #243
+[ACK] Seq #243 confirmed
+[CORRUPT] Seq #252 bit flipped by channel
+[TIMEOUT] Seq #252 (RTO = 50 ms) -> [RETRANSMIT] Seq #252
+[ACK] Seq #252 confirmed
+[CORRUPT] Seq #255 bit flipped by channel
+[TIMEOUT] Seq #255 (RTO = 50 ms) -> [RETRANSMIT] Seq #255
+[CORRUPT] Seq #255 bit flipped by channel
+[TIMEOUT] Seq #255 (RTO = 100 ms) -> [RETRANSMIT] Seq #255
+[ACK] Seq #255 confirmed
+[CORRUPT] Seq #258 bit flipped by channel
+[TIMEOUT] Seq #258 (RTO = 50 ms) -> [RETRANSMIT] Seq #258
+[ACK] Seq #258 confirmed
+[CORRUPT] Seq #271 bit flipped by channel
+[TIMEOUT] Seq #271 (RTO = 50 ms) -> [RETRANSMIT] Seq #271
+[ACK] Seq #271 confirmed
+[CORRUPT] Seq #284 bit flipped by channel
+[TIMEOUT] Seq #284 (RTO = 50 ms) -> [RETRANSMIT] Seq #284
+[ACK] Seq #284 confirmed
+[CORRUPT] Seq #288 bit flipped by channel
+[TIMEOUT] Seq #288 (RTO = 50 ms) -> [RETRANSMIT] Seq #288
+[ACK] Seq #288 confirmed
+[CORRUPT] Seq #299 bit flipped by channel
+[TIMEOUT] Seq #299 (RTO = 50 ms) -> [RETRANSMIT] Seq #299
+[CORRUPT] Seq #299 bit flipped by channel
+[TIMEOUT] Seq #299 (RTO = 100 ms) -> [RETRANSMIT] Seq #299
+[ACK] Seq #299 confirmed
+[CORRUPT] Seq #315 bit flipped by channel
+[TIMEOUT] Seq #315 (RTO = 50 ms) -> [RETRANSMIT] Seq #315
+[ACK] Seq #315 confirmed
+[CORRUPT] Seq #352 bit flipped by channel
+[TIMEOUT] Seq #352 (RTO = 50 ms) -> [RETRANSMIT] Seq #352
+[ACK] Seq #352 confirmed
+[CORRUPT] Seq #375 bit flipped by channel
+[TIMEOUT] Seq #375 (RTO = 50 ms) -> [RETRANSMIT] Seq #375
+[ACK] Seq #375 confirmed
+[CORRUPT] Seq #376 bit flipped by channel
+[TIMEOUT] Seq #376 (RTO = 50 ms) -> [RETRANSMIT] Seq #376
+[ACK] Seq #376 confirmed
+[CORRUPT] Seq #383 bit flipped by channel
+[TIMEOUT] Seq #383 (RTO = 50 ms) -> [RETRANSMIT] Seq #383
+[ACK] Seq #383 confirmed
+[CORRUPT] Seq #389 bit flipped by channel
+[TIMEOUT] Seq #389 (RTO = 50 ms) -> [RETRANSMIT] Seq #389
+[CORRUPT] Seq #389 bit flipped by channel
+[TIMEOUT] Seq #389 (RTO = 100 ms) -> [RETRANSMIT] Seq #389
+[ACK] Seq #389 confirmed
+[CORRUPT] Seq #392 bit flipped by channel
+[TIMEOUT] Seq #392 (RTO = 50 ms) -> [RETRANSMIT] Seq #392
+[ACK] Seq #392 confirmed
+[CORRUPT] Seq #393 bit flipped by channel
+[TIMEOUT] Seq #393 (RTO = 50 ms) -> [RETRANSMIT] Seq #393
+[ACK] Seq #393 confirmed
+[CORRUPT] Seq #399 bit flipped by channel
+[TIMEOUT] Seq #399 (RTO = 50 ms) -> [RETRANSMIT] Seq #399
+[ACK] Seq #399 confirmed
+[CORRUPT] Seq #403 bit flipped by channel
+[TIMEOUT] Seq #403 (RTO = 50 ms) -> [RETRANSMIT] Seq #403
+[ACK] Seq #403 confirmed
+[CORRUPT] Seq #409 bit flipped by channel
+[TIMEOUT] Seq #409 (RTO = 50 ms) -> [RETRANSMIT] Seq #409
+[CORRUPT] Seq #409 bit flipped by channel
+[TIMEOUT] Seq #409 (RTO = 100 ms) -> [RETRANSMIT] Seq #409
+[ACK] Seq #409 confirmed
+[CORRUPT] Seq #428 bit flipped by channel
+[TIMEOUT] Seq #428 (RTO = 50 ms) -> [RETRANSMIT] Seq #428
+[CORRUPT] Seq #428 bit flipped by channel
+[TIMEOUT] Seq #428 (RTO = 100 ms) -> [RETRANSMIT] Seq #428
+[ACK] Seq #428 confirmed
+[CORRUPT] Seq #429 bit flipped by channel
+[TIMEOUT] Seq #429 (RTO = 50 ms) -> [RETRANSMIT] Seq #429
+[ACK] Seq #429 confirmed
+[CORRUPT] Seq #430 bit flipped by channel
+[TIMEOUT] Seq #430 (RTO = 50 ms) -> [RETRANSMIT] Seq #430
+[ACK] Seq #430 confirmed
+[CORRUPT] Seq #432 bit flipped by channel
+[TIMEOUT] Seq #432 (RTO = 50 ms) -> [RETRANSMIT] Seq #432
+[ACK] Seq #432 confirmed
+[CORRUPT] Seq #433 bit flipped by channel
+[TIMEOUT] Seq #433 (RTO = 50 ms) -> [RETRANSMIT] Seq #433
+[ACK] Seq #433 confirmed
+[CORRUPT] Seq #438 bit flipped by channel
+[TIMEOUT] Seq #438 (RTO = 50 ms) -> [RETRANSMIT] Seq #438
+[ACK] Seq #438 confirmed
+[CORRUPT] Seq #442 bit flipped by channel
+[TIMEOUT] Seq #442 (RTO = 50 ms) -> [RETRANSMIT] Seq #442
+[ACK] Seq #442 confirmed
+[CORRUPT] Seq #444 bit flipped by channel
+[TIMEOUT] Seq #444 (RTO = 50 ms) -> [RETRANSMIT] Seq #444
+[ACK] Seq #444 confirmed
+[CORRUPT] Seq #453 bit flipped by channel
+[TIMEOUT] Seq #453 (RTO = 50 ms) -> [RETRANSMIT] Seq #453
+[ACK] Seq #453 confirmed
+[CORRUPT] Seq #466 bit flipped by channel
+[TIMEOUT] Seq #466 (RTO = 50 ms) -> [RETRANSMIT] Seq #466
+[ACK] Seq #466 confirmed
+[CORRUPT] Seq #467 bit flipped by channel
+[TIMEOUT] Seq #467 (RTO = 50 ms) -> [RETRANSMIT] Seq #467
+[ACK] Seq #467 confirmed
+[CORRUPT] Seq #478 bit flipped by channel
+[TIMEOUT] Seq #478 (RTO = 50 ms) -> [RETRANSMIT] Seq #478
+[ACK] Seq #478 confirmed
+[CORRUPT] Seq #481 bit flipped by channel
+[TIMEOUT] Seq #481 (RTO = 50 ms) -> [RETRANSMIT] Seq #481
+[ACK] Seq #481 confirmed
+[CORRUPT] Seq #486 bit flipped by channel
+[TIMEOUT] Seq #486 (RTO = 50 ms) -> [RETRANSMIT] Seq #486
+[ACK] Seq #486 confirmed
+[CONN] FIN -> ACK -> FIN -> ACK (TIME_WAIT -> CLOSED)
+Mode            : stop_and_wait
+Status          : OK
+File            : sample.bin (512000 bytes)
+Packets Sent    : 576 (Retransmissions: 64, FastRtx: 0, Timeouts: 64)
+Completion Time : 20.49 s
+Throughput      : 27.45 KiB/s | Goodput: 24.40 KiB/s
+Final EstRTT    : 30.8 ms | Final RTO: 50.0 ms
+Integrity       : MATCH
+
+
+Receive: 
+[CKSUM_ERR] Seq #3 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #8 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #27 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #27 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #44 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #54 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #54 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #57 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #63 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #70 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #70 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #79 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #97 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #132 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #133 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #143 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #143 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #155 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #167 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #180 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #185 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #206 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #208 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #213 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #234 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #234 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #243 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #252 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #255 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #255 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #258 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #271 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #284 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #288 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #299 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #299 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #315 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #352 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #375 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #376 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #383 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #389 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #389 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #392 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #393 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #399 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #403 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #409 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #409 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #428 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #428 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #429 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #430 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #432 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #433 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #438 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #442 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #444 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #453 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #466 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #467 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #478 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #481 corrupted -> packet discarded.
+[CKSUM_ERR] Seq #486 corrupted -> packet discarded.
+Saved recv_sample.bin (512000 bytes).
+
+T5:
+Enter command: send sample.bin gbn 0.05 0 20 0
+[CONN] SYN -> SYN-ACK -> ACK (ESTABLISHED)
+[LOSS] Seq #8 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #8 -> [RETRANSMIT] Seq #8 (ssthresh=4.0 MSS, cwnd=7.0 MSS)
+[LOSS] Seq #8 dropped by channel
+[TIMEOUT] Seq #8 (RTO = 90.0 ms) -> [RETRANSMIT] Window Seq #8..#18 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #9 -> [RETRANSMIT] Seq #9 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #55 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #55 -> [RETRANSMIT] Seq #55 (ssthresh=4.8 MSS, cwnd=7.8 MSS)
+[LOSS] Seq #60 dropped by channel
+[TIMEOUT] Seq #55 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #55..#66 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #56 -> [RETRANSMIT] Seq #56 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #60 -> [RETRANSMIT] Seq #60 (ssthresh=1.5 MSS, cwnd=4.5 MSS)
+[TIMEOUT] Seq #61 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #61..#67 (cwnd reset to 1 MSS)
+[LOSS] Seq #97 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #97 -> [RETRANSMIT] Seq #97 (ssthresh=4.3 MSS, cwnd=7.3 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #98 -> [RETRANSMIT] Seq #98 (ssthresh=2.2 MSS, cwnd=5.2 MSS)
+[TIMEOUT] Seq #98 (RTO = 67.0 ms) -> [RETRANSMIT] Window Seq #98..#107 (cwnd reset to 1 MSS)
+[LOSS] Seq #116 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #116 -> [RETRANSMIT] Seq #116 (ssthresh=3.2 MSS, cwnd=6.2 MSS)
+[TIMEOUT] Seq #116 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #116..#123 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #117 -> [RETRANSMIT] Seq #117 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #135 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #135 -> [RETRANSMIT] Seq #135 (ssthresh=3.0 MSS, cwnd=6.0 MSS)
+[TIMEOUT] Seq #135 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #135..#142 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #136 -> [RETRANSMIT] Seq #136 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #160 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #160 -> [RETRANSMIT] Seq #160 (ssthresh=3.5 MSS, cwnd=6.5 MSS)
+[TIMEOUT] Seq #160 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #160..#168 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #161 -> [RETRANSMIT] Seq #161 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #173 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #173 -> [RETRANSMIT] Seq #173 (ssthresh=2.5 MSS, cwnd=5.5 MSS)
+[TIMEOUT] Seq #173 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #173..#177 (cwnd reset to 1 MSS)
+[LOSS] Seq #188 dropped by channel
+[LOSS] Seq #190 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #188 -> [RETRANSMIT] Seq #188 (ssthresh=3.0 MSS, cwnd=6.0 MSS)
+[TIMEOUT] Seq #188 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #188..#192 (cwnd reset to 1 MSS)
+[LOSS] Seq #212 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #212 -> [RETRANSMIT] Seq #212 (ssthresh=3.7 MSS, cwnd=6.7 MSS)
+[LOSS] Seq #219 dropped by channel
+[TIMEOUT] Seq #213 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #213..#220 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #219 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #219..#221 (cwnd reset to 1 MSS)
+[LOSS] Seq #252 dropped by channel
+[LOSS] Seq #256 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #252 -> [RETRANSMIT] Seq #252 (ssthresh=4.2 MSS, cwnd=7.2 MSS)
+[LOSS] Seq #254 dropped by channel
+[LOSS] Seq #258 dropped by channel
+[TIMEOUT] Seq #253 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #253..#261 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #254 -> [RETRANSMIT] Seq #254 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[TIMEOUT] Seq #255 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #255..#261 (cwnd reset to 1 MSS)
+[LOSS] Seq #274 dropped by channel
+[LOSS] Seq #279 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #274 -> [RETRANSMIT] Seq #274 (ssthresh=3.2 MSS, cwnd=6.2 MSS)
+[TIMEOUT] Seq #274 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #274..#280 (cwnd reset to 1 MSS)
+[LOSS] Seq #281 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #281 -> [RETRANSMIT] Seq #281 (ssthresh=2.5 MSS, cwnd=5.5 MSS)
+[LOSS] Seq #283 dropped by channel
+[TIMEOUT] Seq #281 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #281..#285 (cwnd reset to 1 MSS)  
+[TIMEOUT] Seq #283 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #283..#285 (cwnd reset to 1 MSS)
+[LOSS] Seq #323 dropped by channel
+[LOSS] Seq #330 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #323 -> [RETRANSMIT] Seq #323 (ssthresh=4.6 MSS, cwnd=7.6 MSS)
+[TIMEOUT] Seq #324 (RTO = 63.0 ms) -> [RETRANSMIT] Window Seq #324..#333 (cwnd reset to 1 MSS)
+[LOSS] Seq #344 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #344 -> [RETRANSMIT] Seq #344 (ssthresh=3.4 MSS, cwnd=6.4 MSS)
+[LOSS] Seq #345 dropped by channel
+[TIMEOUT] Seq #344 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #344..#351 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #345 -> [RETRANSMIT] Seq #345 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #352 dropped by channel
+[TIMEOUT] Seq #345 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #345..#354 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #346 -> [RETRANSMIT] Seq #346 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #352 -> [RETRANSMIT] Seq #352 (ssthresh=1.8 MSS, cwnd=4.8 MSS)
+[TIMEOUT] Seq #353 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #353..#355 (cwnd reset to 1 MSS)
+[LOSS] Seq #377 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #377 -> [RETRANSMIT] Seq #377 (ssthresh=3.6 MSS, cwnd=6.6 MSS)
+[TIMEOUT] Seq #378 (RTO = 63.0 ms) -> [RETRANSMIT] Window Seq #378..#385 (cwnd reset to 1 MSS)
+[LOSS] Seq #397 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #397 -> [RETRANSMIT] Seq #397 (ssthresh=3.2 MSS, cwnd=6.2 MSS)
+[TIMEOUT] Seq #398 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #398..#404 (cwnd reset to 1 MSS)
+[LOSS] Seq #416 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #416 -> [RETRANSMIT] Seq #416 (ssthresh=3.1 MSS, cwnd=6.1 MSS)
+[TIMEOUT] Seq #416 (RTO = 66.0 ms) -> [RETRANSMIT] Window Seq #416..#423 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #417 -> [RETRANSMIT] Seq #417 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #431 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #431 -> [RETRANSMIT] Seq #431 (ssthresh=2.7 MSS, cwnd=5.7 MSS)
+[LOSS] Seq #435 dropped by channel
+[TIMEOUT] Seq #431 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #431..#436 (cwnd reset to 1 MSS)
+[LOSS] Seq #437 dropped by channel
+[TIMEOUT] Seq #435 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #435..#438 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #442 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #442..#445 (cwnd reset to 1 MSS)
+[LOSS] Seq #446 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #446 -> [RETRANSMIT] Seq #446 (ssthresh=1.8 MSS, cwnd=4.8 MSS)
+[LOSS] Seq #463 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #463 -> [RETRANSMIT] Seq #463 (ssthresh=3.0 MSS, cwnd=6.0 MSS)
+[LOSS] Seq #466 dropped by channel
+[TIMEOUT] Seq #463 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #463..#470 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #464 -> [RETRANSMIT] Seq #464 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #466 -> [RETRANSMIT] Seq #466 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #471 dropped by channel
+[TIMEOUT] Seq #467 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #467..#471 (cwnd reset to 1 MSS)
+[LOSS] Seq #479 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #479 -> [RETRANSMIT] Seq #479 (ssthresh=2.6 MSS, cwnd=5.6 MSS)
+[TIMEOUT] Seq #479 (RTO = 64.0 ms) -> [RETRANSMIT] Window Seq #479..#484 (cwnd reset to 1 MSS)
+[LOSS] Seq #488 dropped by channel
+[LOSS] Seq #491 dropped by channel
+[LOSS] Seq #492 dropped by channel
+[TIMEOUT] Seq #488 (RTO = 65.0 ms) -> [RETRANSMIT] Window Seq #488..#492 (cwnd reset to 1 MSS)
+[CONN] FIN -> ACK -> FIN -> ACK (TIME_WAIT -> CLOSED)
+Mode            : gbn
+Status          : OK
+File            : sample.bin (512000 bytes)
+Packets Sent    : 756 (Retransmissions: 244, FastRtx: 35, Timeouts: 30)
+Completion Time : 9.85 s
+Throughput      : 74.94 KiB/s | Goodput: 50.75 KiB/s
+Final EstRTT    : 61.9 ms | Final RTO: 63.0 ms
+Integrity       : MATCH
+Receive :
+
+[OUT_OF_ORDER] Expected Seq #8, got #9 -> discarded, resent ACK #8.
+[OUT_OF_ORDER] Expected Seq #8, got #10 -> discarded, resent ACK #8.
+[OUT_OF_ORDER] Expected Seq #8, got #11 -> discarded, resent ACK #8.
+[OUT_OF_ORDER] Expected Seq #8, got #12 -> discarded, resent ACK #8.
+[OUT_OF_ORDER] Expected Seq #8, got #13 -> discarded, resent ACK #8.
+[OUT_OF_ORDER] Expected Seq #8, got #14 -> discarded, resent ACK #8.
+[OUT_OF_ORDER] Expected Seq #8, got #15 -> discarded, resent ACK #8.
+[OUT_OF_ORDER] Expected Seq #9, got #16 -> discarded, resent ACK #9.
+[OUT_OF_ORDER] Expected Seq #9, got #17 -> discarded, resent ACK #9.
+[OUT_OF_ORDER] Expected Seq #9, got #18 -> discarded, resent ACK #9.
+[DUPLICATE] Seq #9 already received -> resent ACK #19.
+[OUT_OF_ORDER] Expected Seq #55, got #56 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #55, got #57 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #55, got #58 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #55, got #59 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #55, got #60 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #55, got #61 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #55, got #62 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #55, got #63 -> discarded, resent ACK #55.
+[OUT_OF_ORDER] Expected Seq #56, got #64 -> discarded, resent ACK #56.
+[OUT_OF_ORDER] Expected Seq #56, got #65 -> discarded, resent ACK #56.
+[OUT_OF_ORDER] Expected Seq #56, got #66 -> discarded, resent ACK #56.
+[DUPLICATE] Seq #55 already received -> resent ACK #56.
+[OUT_OF_ORDER] Expected Seq #60, got #61 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #60, got #62 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #60, got #63 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #60, got #64 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #60, got #65 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #60, got #66 -> discarded, resent ACK #60.
+[DUPLICATE] Seq #56 already received -> resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #61, got #67 -> discarded, resent ACK #61.
+[OUT_OF_ORDER] Expected Seq #97, got #98 -> discarded, resent ACK #97.
+[OUT_OF_ORDER] Expected Seq #97, got #99 -> discarded, resent ACK #97.
+[OUT_OF_ORDER] Expected Seq #97, got #100 -> discarded, resent ACK #97.
+[OUT_OF_ORDER] Expected Seq #97, got #101 -> discarded, resent ACK #97.
+[OUT_OF_ORDER] Expected Seq #97, got #102 -> discarded, resent ACK #97.
+[OUT_OF_ORDER] Expected Seq #97, got #103 -> discarded, resent ACK #97.
+[OUT_OF_ORDER] Expected Seq #97, got #104 -> discarded, resent ACK #97.
+[OUT_OF_ORDER] Expected Seq #98, got #105 -> discarded, resent ACK #98.
+[OUT_OF_ORDER] Expected Seq #98, got #106 -> discarded, resent ACK #98.
+[OUT_OF_ORDER] Expected Seq #98, got #107 -> discarded, resent ACK #98.
+[DUPLICATE] Seq #98 already received -> resent ACK #99.
+[OUT_OF_ORDER] Expected Seq #116, got #117 -> discarded, resent ACK #116.
+[OUT_OF_ORDER] Expected Seq #116, got #118 -> discarded, resent ACK #116.
+[OUT_OF_ORDER] Expected Seq #116, got #119 -> discarded, resent ACK #116.
+[OUT_OF_ORDER] Expected Seq #116, got #120 -> discarded, resent ACK #116.
+[OUT_OF_ORDER] Expected Seq #116, got #121 -> discarded, resent ACK #116.
+[OUT_OF_ORDER] Expected Seq #117, got #122 -> discarded, resent ACK #117.
+[OUT_OF_ORDER] Expected Seq #117, got #123 -> discarded, resent ACK #117.
+[DUPLICATE] Seq #116 already received -> resent ACK #117.
+[DUPLICATE] Seq #117 already received -> resent ACK #124.
+[OUT_OF_ORDER] Expected Seq #135, got #136 -> discarded, resent ACK #135.
+[OUT_OF_ORDER] Expected Seq #135, got #137 -> discarded, resent ACK #135.
+[OUT_OF_ORDER] Expected Seq #135, got #138 -> discarded, resent ACK #135.
+[OUT_OF_ORDER] Expected Seq #135, got #139 -> discarded, resent ACK #135.
+[OUT_OF_ORDER] Expected Seq #135, got #140 -> discarded, resent ACK #135.
+[OUT_OF_ORDER] Expected Seq #136, got #141 -> discarded, resent ACK #136.
+[OUT_OF_ORDER] Expected Seq #136, got #142 -> discarded, resent ACK #136.
+[DUPLICATE] Seq #135 already received -> resent ACK #136.
+[DUPLICATE] Seq #136 already received -> resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #160, got #161 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #162 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #163 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #164 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #165 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #166 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #161, got #167 -> discarded, resent ACK #161.
+[OUT_OF_ORDER] Expected Seq #161, got #168 -> discarded, resent ACK #161.
+[DUPLICATE] Seq #160 already received -> resent ACK #161.
+[DUPLICATE] Seq #161 already received -> resent ACK #169.
+[OUT_OF_ORDER] Expected Seq #173, got #174 -> discarded, resent ACK #173.
+[OUT_OF_ORDER] Expected Seq #173, got #175 -> discarded, resent ACK #173.
+[OUT_OF_ORDER] Expected Seq #173, got #176 -> discarded, resent ACK #173.
+[OUT_OF_ORDER] Expected Seq #174, got #177 -> discarded, resent ACK #174.
+[DUPLICATE] Seq #173 already received -> resent ACK #174.
+[OUT_OF_ORDER] Expected Seq #188, got #189 -> discarded, resent ACK #188.
+[OUT_OF_ORDER] Expected Seq #188, got #191 -> discarded, resent ACK #188.
+[OUT_OF_ORDER] Expected Seq #188, got #192 -> discarded, resent ACK #188.
+[DUPLICATE] Seq #188 already received -> resent ACK #189.
+[OUT_OF_ORDER] Expected Seq #212, got #213 -> discarded, resent ACK #212.
+[OUT_OF_ORDER] Expected Seq #212, got #214 -> discarded, resent ACK #212.
+[OUT_OF_ORDER] Expected Seq #212, got #215 -> discarded, resent ACK #212.
+[OUT_OF_ORDER] Expected Seq #212, got #216 -> discarded, resent ACK #212.
+[OUT_OF_ORDER] Expected Seq #212, got #217 -> discarded, resent ACK #212.
+[OUT_OF_ORDER] Expected Seq #212, got #218 -> discarded, resent ACK #212.
+[OUT_OF_ORDER] Expected Seq #213, got #219 -> discarded, resent ACK #213.
+[OUT_OF_ORDER] Expected Seq #213, got #220 -> discarded, resent ACK #213.
+[OUT_OF_ORDER] Expected Seq #219, got #220 -> discarded, resent ACK #219.
+[OUT_OF_ORDER] Expected Seq #219, got #221 -> discarded, resent ACK #219.
+[OUT_OF_ORDER] Expected Seq #252, got #253 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #254 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #255 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #257 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #258 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #259 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #253, got #260 -> discarded, resent ACK #253.
+[OUT_OF_ORDER] Expected Seq #253, got #261 -> discarded, resent ACK #253.
+[OUT_OF_ORDER] Expected Seq #254, got #255 -> discarded, resent ACK #254.
+[OUT_OF_ORDER] Expected Seq #254, got #256 -> discarded, resent ACK #254.
+[OUT_OF_ORDER] Expected Seq #254, got #257 -> discarded, resent ACK #254.
+[OUT_OF_ORDER] Expected Seq #254, got #259 -> discarded, resent ACK #254.
+[OUT_OF_ORDER] Expected Seq #254, got #260 -> discarded, resent ACK #254.
+[OUT_OF_ORDER] Expected Seq #254, got #261 -> discarded, resent ACK #254.
+[OUT_OF_ORDER] Expected Seq #274, got #275 -> discarded, resent ACK #274.
+[OUT_OF_ORDER] Expected Seq #274, got #276 -> discarded, resent ACK #274.
+[OUT_OF_ORDER] Expected Seq #274, got #277 -> discarded, resent ACK #274.
+[OUT_OF_ORDER] Expected Seq #274, got #278 -> discarded, resent ACK #274.
+[OUT_OF_ORDER] Expected Seq #275, got #280 -> discarded, resent ACK #275.
+[DUPLICATE] Seq #274 already received -> resent ACK #275.
+[OUT_OF_ORDER] Expected Seq #281, got #282 -> discarded, resent ACK #281.
+[OUT_OF_ORDER] Expected Seq #281, got #283 -> discarded, resent ACK #281.
+[OUT_OF_ORDER] Expected Seq #281, got #284 -> discarded, resent ACK #281.
+[OUT_OF_ORDER] Expected Seq #282, got #285 -> discarded, resent ACK #282.
+[DUPLICATE] Seq #281 already received -> resent ACK #282.
+[OUT_OF_ORDER] Expected Seq #283, got #284 -> discarded, resent ACK #283.
+[OUT_OF_ORDER] Expected Seq #283, got #285 -> discarded, resent ACK #283.
+[OUT_OF_ORDER] Expected Seq #323, got #324 -> discarded, resent ACK #323.
+[OUT_OF_ORDER] Expected Seq #323, got #325 -> discarded, resent ACK #323.
+[OUT_OF_ORDER] Expected Seq #323, got #326 -> discarded, resent ACK #323.
+[OUT_OF_ORDER] Expected Seq #323, got #327 -> discarded, resent ACK #323.
+[OUT_OF_ORDER] Expected Seq #323, got #328 -> discarded, resent ACK #323.
+[OUT_OF_ORDER] Expected Seq #323, got #329 -> discarded, resent ACK #323.
+[OUT_OF_ORDER] Expected Seq #323, got #331 -> discarded, resent ACK #323.
+[OUT_OF_ORDER] Expected Seq #324, got #332 -> discarded, resent ACK #324.
+[OUT_OF_ORDER] Expected Seq #324, got #333 -> discarded, resent ACK #324.
+[OUT_OF_ORDER] Expected Seq #344, got #345 -> discarded, resent ACK #344.
+[OUT_OF_ORDER] Expected Seq #344, got #346 -> discarded, resent ACK #344.
+[OUT_OF_ORDER] Expected Seq #344, got #347 -> discarded, resent ACK #344.
+[OUT_OF_ORDER] Expected Seq #344, got #348 -> discarded, resent ACK #344.
+[OUT_OF_ORDER] Expected Seq #344, got #349 -> discarded, resent ACK #344.
+[OUT_OF_ORDER] Expected Seq #345, got #350 -> discarded, resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #345, got #351 -> discarded, resent ACK #345.
+[DUPLICATE] Seq #344 already received -> resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #345, got #346 -> discarded, resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #345, got #347 -> discarded, resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #345, got #348 -> discarded, resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #345, got #349 -> discarded, resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #345, got #350 -> discarded, resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #345, got #351 -> discarded, resent ACK #345.
+[OUT_OF_ORDER] Expected Seq #346, got #352 -> discarded, resent ACK #346.
+[OUT_OF_ORDER] Expected Seq #346, got #353 -> discarded, resent ACK #346.
+[OUT_OF_ORDER] Expected Seq #346, got #354 -> discarded, resent ACK #346.
+[DUPLICATE] Seq #345 already received -> resent ACK #346.
+[OUT_OF_ORDER] Expected Seq #352, got #353 -> discarded, resent ACK #352.
+[OUT_OF_ORDER] Expected Seq #352, got #354 -> discarded, resent ACK #352.
+[DUPLICATE] Seq #346 already received -> resent ACK #352.
+[OUT_OF_ORDER] Expected Seq #353, got #355 -> discarded, resent ACK #353.
+[OUT_OF_ORDER] Expected Seq #377, got #378 -> discarded, resent ACK #377.
+[OUT_OF_ORDER] Expected Seq #377, got #379 -> discarded, resent ACK #377.
+[OUT_OF_ORDER] Expected Seq #377, got #380 -> discarded, resent ACK #377.
+[OUT_OF_ORDER] Expected Seq #377, got #381 -> discarded, resent ACK #377.
+[OUT_OF_ORDER] Expected Seq #377, got #382 -> discarded, resent ACK #377.
+[OUT_OF_ORDER] Expected Seq #377, got #383 -> discarded, resent ACK #377.
+[OUT_OF_ORDER] Expected Seq #378, got #384 -> discarded, resent ACK #378.
+[OUT_OF_ORDER] Expected Seq #378, got #385 -> discarded, resent ACK #378.
+[OUT_OF_ORDER] Expected Seq #397, got #398 -> discarded, resent ACK #397.
+[OUT_OF_ORDER] Expected Seq #397, got #399 -> discarded, resent ACK #397.
+[OUT_OF_ORDER] Expected Seq #397, got #400 -> discarded, resent ACK #397.
+[OUT_OF_ORDER] Expected Seq #397, got #401 -> discarded, resent ACK #397.
+[OUT_OF_ORDER] Expected Seq #397, got #402 -> discarded, resent ACK #397.
+[OUT_OF_ORDER] Expected Seq #398, got #403 -> discarded, resent ACK #398.
+[OUT_OF_ORDER] Expected Seq #398, got #404 -> discarded, resent ACK #398.
+[OUT_OF_ORDER] Expected Seq #416, got #417 -> discarded, resent ACK #416.
+[OUT_OF_ORDER] Expected Seq #416, got #418 -> discarded, resent ACK #416.
+[OUT_OF_ORDER] Expected Seq #416, got #419 -> discarded, resent ACK #416.
+[OUT_OF_ORDER] Expected Seq #416, got #420 -> discarded, resent ACK #416.
+[OUT_OF_ORDER] Expected Seq #416, got #421 -> discarded, resent ACK #416.
+[OUT_OF_ORDER] Expected Seq #417, got #422 -> discarded, resent ACK #417.
+[OUT_OF_ORDER] Expected Seq #417, got #423 -> discarded, resent ACK #417.
+[DUPLICATE] Seq #416 already received -> resent ACK #417.
+[DUPLICATE] Seq #417 already received -> resent ACK #424.
+[OUT_OF_ORDER] Expected Seq #431, got #432 -> discarded, resent ACK #431.
+[OUT_OF_ORDER] Expected Seq #431, got #433 -> discarded, resent ACK #431.
+[OUT_OF_ORDER] Expected Seq #431, got #434 -> discarded, resent ACK #431.
+[OUT_OF_ORDER] Expected Seq #431, got #435 -> discarded, resent ACK #431.
+[OUT_OF_ORDER] Expected Seq #432, got #436 -> discarded, resent ACK #432.
+[DUPLICATE] Seq #431 already received -> resent ACK #432.
+[OUT_OF_ORDER] Expected Seq #435, got #436 -> discarded, resent ACK #435.
+[OUT_OF_ORDER] Expected Seq #435, got #438 -> discarded, resent ACK #435.
+[DUPLICATE] Seq #442 already received -> resent ACK #446.
+[DUPLICATE] Seq #443 already received -> resent ACK #446.
+[DUPLICATE] Seq #444 already received -> resent ACK #446.
+[DUPLICATE] Seq #445 already received -> resent ACK #446.
+[OUT_OF_ORDER] Expected Seq #463, got #464 -> discarded, resent ACK #463.
+[OUT_OF_ORDER] Expected Seq #463, got #465 -> discarded, resent ACK #463.
+[OUT_OF_ORDER] Expected Seq #463, got #466 -> discarded, resent ACK #463.
+[OUT_OF_ORDER] Expected Seq #463, got #467 -> discarded, resent ACK #463.
+[OUT_OF_ORDER] Expected Seq #463, got #468 -> discarded, resent ACK #463.
+[OUT_OF_ORDER] Expected Seq #464, got #469 -> discarded, resent ACK #464.
+[OUT_OF_ORDER] Expected Seq #464, got #470 -> discarded, resent ACK #464.
+[DUPLICATE] Seq #463 already received -> resent ACK #464.
+[OUT_OF_ORDER] Expected Seq #466, got #467 -> discarded, resent ACK #466.
+[OUT_OF_ORDER] Expected Seq #466, got #468 -> discarded, resent ACK #466.
+[OUT_OF_ORDER] Expected Seq #466, got #469 -> discarded, resent ACK #466.
+[OUT_OF_ORDER] Expected Seq #466, got #470 -> discarded, resent ACK #466.
+[DUPLICATE] Seq #464 already received -> resent ACK #466.
+[OUT_OF_ORDER] Expected Seq #479, got #480 -> discarded, resent ACK #479.
+[OUT_OF_ORDER] Expected Seq #479, got #481 -> discarded, resent ACK #479.
+[OUT_OF_ORDER] Expected Seq #479, got #482 -> discarded, resent ACK #479.
+[OUT_OF_ORDER] Expected Seq #479, got #483 -> discarded, resent ACK #479.
+[OUT_OF_ORDER] Expected Seq #480, got #484 -> discarded, resent ACK #480.
+[DUPLICATE] Seq #479 already received -> resent ACK #480.
+[OUT_OF_ORDER] Expected Seq #488, got #489 -> discarded, resent ACK #488.
+[OUT_OF_ORDER] Expected Seq #488, got #490 -> discarded, resent ACK #488.
+Saved recv_sample.bin (512000 bytes).
+
+T6:
+Enter command: send sample.bin gbn 0 0 10 0.1
+[CONN] SYN -> SYN-ACK -> ACK (ESTABLISHED)
+[REORDER] Seq #9 delayed behind Seq #10
+[FAST_RTX] 3 dup ACKs for Seq #10 -> [RETRANSMIT] Seq #10 (ssthresh=5.0 MSS, cwnd=8.0 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #11 -> [RETRANSMIT] Seq #11 (ssthresh=2.5 MSS, cwnd=5.5 MSS)
+[REORDER] Seq #13 delayed behind Seq #14
+[REORDER] Seq #18 delayed behind Seq #19
+[TIMEOUT] Seq #11 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #11..#23 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #14 -> [RETRANSMIT] Seq #14 (ssthresh=2.0 MSS, cwnd=5.0 MSS)
+[TIMEOUT] Seq #15 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #15..#24 (cwnd reset to 1 MSS)
+[REORDER] Seq #37 delayed behind Seq #38
+[REORDER] Seq #41 delayed behind Seq #42
+[FAST_RTX] 3 dup ACKs for Seq #38 -> [RETRANSMIT] Seq #38 (ssthresh=3.5 MSS, cwnd=6.5 MSS)
+[TIMEOUT] Seq #38 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #38..#46 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #39 -> [RETRANSMIT] Seq #39 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[REORDER] Seq #68 delayed behind Seq #69
+[FAST_RTX] 3 dup ACKs for Seq #69 -> [RETRANSMIT] Seq #69 (ssthresh=3.9 MSS, cwnd=6.9 MSS)
+[REORDER] Seq #73 delayed behind Seq #74
+[REORDER] Seq #76 delayed behind Seq #77
+[TIMEOUT] Seq #70 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #70..#77 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #74 -> [RETRANSMIT] Seq #74 (ssthresh=1.6 MSS, cwnd=4.6 MSS)
+[TIMEOUT] Seq #75 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #75..#77 (cwnd reset to 1 MSS)
+[REORDER] Seq #81 delayed behind Seq #82
+[FAST_RTX] 3 dup ACKs for Seq #82 -> [RETRANSMIT] Seq #82 (ssthresh=2.0 MSS, cwnd=5.0 MSS)
+[TIMEOUT] Seq #82 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #82..#86 (cwnd reset to 1 MSS)
+[REORDER] Seq #142 delayed behind Seq #143
+[REORDER] Seq #144 delayed behind Seq #145
+[REORDER] Seq #147 delayed behind Seq #148
+[FAST_RTX] 3 dup ACKs for Seq #143 -> [RETRANSMIT] Seq #143 (ssthresh=5.7 MSS, cwnd=8.7 MSS)
+[REORDER] Seq #155 delayed behind Seq #156
+[FAST_RTX] 3 dup ACKs for Seq #144 -> [RETRANSMIT] Seq #144 (ssthresh=2.8 MSS, cwnd=5.8 MSS)
+[REORDER] Seq #156 delayed behind Seq #157
+[TIMEOUT] Seq #144 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #144..#157 (cwnd reset to 1 MSS)
+[REORDER] Seq #158 delayed behind Seq #159
+[FAST_RTX] 3 dup ACKs for Seq #157 -> [RETRANSMIT] Seq #157 (ssthresh=3.0 MSS, cwnd=6.0 MSS)
+[REORDER] Seq #159 delayed behind Seq #160
+[TIMEOUT] Seq #157 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #157..#164 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #158 -> [RETRANSMIT] Seq #158 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[REORDER] Seq #158 delayed behind Seq #160
+[FAST_RTX] 3 dup ACKs for Seq #160 -> [RETRANSMIT] Seq #160 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[TIMEOUT] Seq #161 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #161..#164 (cwnd reset to 1 MSS)
+[REORDER] Seq #183 delayed behind Seq #184
+[FAST_RTX] 3 dup ACKs for Seq #184 -> [RETRANSMIT] Seq #184 (ssthresh=3.5 MSS, cwnd=6.5 MSS)
+[REORDER] Seq #189 delayed behind Seq #190
+[TIMEOUT] Seq #184 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #184..#192 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #185 -> [RETRANSMIT] Seq #185 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #190 -> [RETRANSMIT] Seq #190 (ssthresh=1.6 MSS, cwnd=4.6 MSS)
+[REORDER] Seq #191 delayed behind Seq #192
+[TIMEOUT] Seq #190 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #190..#193 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #191 -> [RETRANSMIT] Seq #191 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[REORDER] Seq #191 delayed behind Seq #194
+[FAST_RTX] 3 dup ACKs for Seq #192 -> [RETRANSMIT] Seq #192 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[TIMEOUT] Seq #192 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #192..#195 (cwnd reset to 1 MSS)
+[REORDER] Seq #196 delayed behind Seq #197
+[TIMEOUT] Seq #197 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #197..#199 (cwnd reset to 1 MSS)
+[REORDER] Seq #217 delayed behind Seq #218
+[FAST_RTX] 3 dup ACKs for Seq #218 -> [RETRANSMIT] Seq #218 (ssthresh=3.4 MSS, cwnd=6.4 MSS)
+[REORDER] Seq #224 delayed behind Seq #218
+[REORDER] Seq #221 delayed behind Seq #222
+[TIMEOUT] Seq #218 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #218..#224 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #222 -> [RETRANSMIT] Seq #222 (ssthresh=2.1 MSS, cwnd=5.1 MSS)
+[TIMEOUT] Seq #222 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #222..#226 (cwnd reset to 1 MSS)
+[REORDER] Seq #251 delayed behind Seq #252
+[REORDER] Seq #255 delayed behind Seq #256
+[FAST_RTX] 3 dup ACKs for Seq #252 -> [RETRANSMIT] Seq #252 (ssthresh=4.1 MSS, cwnd=7.1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #253 -> [RETRANSMIT] Seq #253 (ssthresh=2.0 MSS, cwnd=5.0 MSS)
+[TIMEOUT] Seq #253 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #253..#262 (cwnd reset to 1 MSS)
+[REORDER] Seq #306 delayed behind Seq #307
+[REORDER] Seq #310 delayed behind Seq #311
+[FAST_RTX] 3 dup ACKs for Seq #307 -> [RETRANSMIT] Seq #307 (ssthresh=5.3 MSS, cwnd=8.3 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #308 -> [RETRANSMIT] Seq #308 (ssthresh=2.7 MSS, cwnd=5.7 MSS)
+[REORDER] Seq #308 delayed behind Seq #309
+[REORDER] Seq #312 delayed behind Seq #313
+[REORDER] Seq #315 delayed behind Seq #316
+[TIMEOUT] Seq #308 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #308..#320 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #313 -> [RETRANSMIT] Seq #313 (ssthresh=2.2 MSS, cwnd=5.2 MSS)
+[TIMEOUT] Seq #314 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #314..#321 (cwnd reset to 1 MSS)
+[REORDER] Seq #326 delayed behind Seq #327
+[FAST_RTX] 3 dup ACKs for Seq #327 -> [RETRANSMIT] Seq #327 (ssthresh=2.7 MSS, cwnd=5.7 MSS)
+[TIMEOUT] Seq #328 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #328..#332 (cwnd reset to 1 MSS)
+[REORDER] Seq #341 delayed behind Seq #342
+[FAST_RTX] 3 dup ACKs for Seq #342 -> [RETRANSMIT] Seq #342 (ssthresh=2.8 MSS, cwnd=5.8 MSS)
+[REORDER] Seq #342 delayed behind Seq #343
+[TIMEOUT] Seq #342 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #342..#347 (cwnd reset to 1 MSS)
+[REORDER] Seq #354 delayed behind Seq #355
+[FAST_RTX] 3 dup ACKs for Seq #355 -> [RETRANSMIT] Seq #355 (ssthresh=3.0 MSS, cwnd=6.0 MSS)
+[REORDER] Seq #360 delayed behind Seq #361
+[TIMEOUT] Seq #355 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #355..#362 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #356 -> [RETRANSMIT] Seq #356 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #361 -> [RETRANSMIT] Seq #361 (ssthresh=1.6 MSS, cwnd=4.6 MSS)
+[REORDER] Seq #361 delayed behind Seq #362
+[TIMEOUT] Seq #361 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #361..#364 (cwnd reset to 1 MSS)
+[REORDER] Seq #366 delayed behind Seq #367
+[FAST_RTX] 3 dup ACKs for Seq #367 -> [RETRANSMIT] Seq #367 (ssthresh=2.1 MSS, cwnd=5.1 MSS)
+[TIMEOUT] Seq #367 (RTO = 51.0 ms) -> [RETRANSMIT] Window Seq #367..#371 (cwnd reset to 1 MSS)
+[REORDER] Seq #382 delayed behind Seq #383
+[FAST_RTX] 3 dup ACKs for Seq #383 -> [RETRANSMIT] Seq #383 (ssthresh=3.1 MSS, cwnd=6.1 MSS)
+[TIMEOUT] Seq #383 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #383..#389 (cwnd reset to 1 MSS)
+[REORDER] Seq #394 delayed behind Seq #395
+[FAST_RTX] 3 dup ACKs for Seq #395 -> [RETRANSMIT] Seq #395 (ssthresh=2.9 MSS, cwnd=5.9 MSS)
+[TIMEOUT] Seq #395 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #395..#400 (cwnd reset to 1 MSS)
+[REORDER] Seq #426 delayed behind Seq #427
+[REORDER] Seq #434 delayed behind Seq #427
+[FAST_RTX] 3 dup ACKs for Seq #427 -> [RETRANSMIT] Seq #427 (ssthresh=4.3 MSS, cwnd=7.3 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #428 -> [RETRANSMIT] Seq #428 (ssthresh=2.2 MSS, cwnd=5.2 MSS)
+[REORDER] Seq #431 delayed behind Seq #432
+[TIMEOUT] Seq #428 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #428..#436 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #432 -> [RETRANSMIT] Seq #432 (ssthresh=1.8 MSS, cwnd=4.8 MSS)
+[TIMEOUT] Seq #433 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #433..#436 (cwnd reset to 1 MSS)
+[REORDER] Seq #459 delayed behind Seq #460
+[FAST_RTX] 3 dup ACKs for Seq #460 -> [RETRANSMIT] Seq #460 (ssthresh=3.8 MSS, cwnd=6.8 MSS)
+[REORDER] Seq #466 delayed behind Seq #467
+[TIMEOUT] Seq #461 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #461..#468 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #467 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #467..#469 (cwnd reset to 1 MSS)
+[REORDER] Seq #479 delayed behind Seq #480
+[FAST_RTX] 3 dup ACKs for Seq #480 -> [RETRANSMIT] Seq #480 (ssthresh=2.7 MSS, cwnd=5.7 MSS)
+[TIMEOUT] Seq #481 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #481..#485 (cwnd reset to 1 MSS)
+[REORDER] Seq #494 delayed behind Seq #495
+[FAST_RTX] 3 dup ACKs for Seq #495 -> [RETRANSMIT] Seq #495 (ssthresh=2.8 MSS, cwnd=5.8 MSS)
+[TIMEOUT] Seq #495 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #495..#500 (cwnd reset to 1 MSS)
+[REORDER] Seq #502 delayed behind Seq #503
+[FAST_RTX] 3 dup ACKs for Seq #503 -> [RETRANSMIT] Seq #503 (ssthresh=2.6 MSS, cwnd=5.6 MSS)
+[TIMEOUT] Seq #503 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #503..#508 (cwnd reset to 1 MSS)
+[REORDER] Seq #509 delayed behind Seq #510
+[TIMEOUT] Seq #510 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #510..#512 (cwnd reset to 1 MSS)
+[CONN] FIN -> ACK -> FIN -> ACK (TIME_WAIT -> CLOSED)
+Mode            : gbn
+Status          : OK
+File            : sample.bin (512000 bytes)
+Packets Sent    : 774 (Retransmissions: 262, FastRtx: 40, Timeouts: 33)
+Completion Time : 6.13 s
+Throughput      : 123.39 KiB/s | Goodput: 81.62 KiB/s
+Final EstRTT    : 30.9 ms | Final RTO: 50.0 ms
+Integrity       : MATCH
+
+Receive:
+[DUPLICATE] Seq #19 already received -> resent ACK #20.
+[DUPLICATE] Seq #151 already received -> resent ACK #152.
+Saved recv_sample.bin (512000 bytes).
+[OUT_OF_ORDER] Expected Seq #9, got #10 -> discarded, resent ACK #9.
+[OUT_OF_ORDER] Expected Seq #10, got #11 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #12 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #13 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #14 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #15 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #16 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #17 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #18 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #10, got #19 -> discarded, resent ACK #10.
+[OUT_OF_ORDER] Expected Seq #11, got #20 -> discarded, resent ACK #11.
+[OUT_OF_ORDER] Expected Seq #11, got #21 -> discarded, resent ACK #11.
+[OUT_OF_ORDER] Expected Seq #11, got #22 -> discarded, resent ACK #11.
+[OUT_OF_ORDER] Expected Seq #11, got #23 -> discarded, resent ACK #11.
+[DUPLICATE] Seq #11 already received -> resent ACK #12.
+[OUT_OF_ORDER] Expected Seq #13, got #14 -> discarded, resent ACK #13.
+[OUT_OF_ORDER] Expected Seq #14, got #15 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #16 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #17 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #19 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #18 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #20 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #21 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #22 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #23 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #15, got #24 -> discarded, resent ACK #15.
+[OUT_OF_ORDER] Expected Seq #37, got #38 -> discarded, resent ACK #37.
+[OUT_OF_ORDER] Expected Seq #38, got #39 -> discarded, resent ACK #38.
+[OUT_OF_ORDER] Expected Seq #38, got #40 -> discarded, resent ACK #38.
+[OUT_OF_ORDER] Expected Seq #38, got #42 -> discarded, resent ACK #38.
+[OUT_OF_ORDER] Expected Seq #38, got #41 -> discarded, resent ACK #38.
+[OUT_OF_ORDER] Expected Seq #38, got #43 -> discarded, resent ACK #38.
+[OUT_OF_ORDER] Expected Seq #38, got #44 -> discarded, resent ACK #38.
+[OUT_OF_ORDER] Expected Seq #39, got #45 -> discarded, resent ACK #39.
+[OUT_OF_ORDER] Expected Seq #39, got #46 -> discarded, resent ACK #39.
+[DUPLICATE] Seq #38 already received -> resent ACK #39.
+[DUPLICATE] Seq #39 already received -> resent ACK #47.
+[OUT_OF_ORDER] Expected Seq #68, got #69 -> discarded, resent ACK #68.
+[OUT_OF_ORDER] Expected Seq #69, got #70 -> discarded, resent ACK #69.
+[OUT_OF_ORDER] Expected Seq #69, got #71 -> discarded, resent ACK #69.
+[OUT_OF_ORDER] Expected Seq #69, got #72 -> discarded, resent ACK #69.
+[OUT_OF_ORDER] Expected Seq #69, got #73 -> discarded, resent ACK #69.
+[OUT_OF_ORDER] Expected Seq #69, got #74 -> discarded, resent ACK #69.
+[OUT_OF_ORDER] Expected Seq #69, got #75 -> discarded, resent ACK #69.
+[OUT_OF_ORDER] Expected Seq #70, got #76 -> discarded, resent ACK #70.
+[OUT_OF_ORDER] Expected Seq #70, got #77 -> discarded, resent ACK #70.
+[OUT_OF_ORDER] Expected Seq #73, got #74 -> discarded, resent ACK #73.
+[OUT_OF_ORDER] Expected Seq #74, got #75 -> discarded, resent ACK #74.
+[OUT_OF_ORDER] Expected Seq #74, got #77 -> discarded, resent ACK #74.
+[OUT_OF_ORDER] Expected Seq #74, got #76 -> discarded, resent ACK #74.
+[OUT_OF_ORDER] Expected Seq #81, got #82 -> discarded, resent ACK #81.
+[OUT_OF_ORDER] Expected Seq #82, got #83 -> discarded, resent ACK #82.
+[OUT_OF_ORDER] Expected Seq #82, got #84 -> discarded, resent ACK #82.
+[OUT_OF_ORDER] Expected Seq #82, got #85 -> discarded, resent ACK #82.
+[OUT_OF_ORDER] Expected Seq #83, got #86 -> discarded, resent ACK #83.
+[DUPLICATE] Seq #82 already received -> resent ACK #83.
+[OUT_OF_ORDER] Expected Seq #142, got #143 -> discarded, resent ACK #142.
+[OUT_OF_ORDER] Expected Seq #143, got #145 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #144 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #146 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #148 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #147 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #149 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #150 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #151 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #152 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #143, got #153 -> discarded, resent ACK #143.
+[OUT_OF_ORDER] Expected Seq #144, got #154 -> discarded, resent ACK #144.
+[OUT_OF_ORDER] Expected Seq #144, got #156 -> discarded, resent ACK #144.
+[OUT_OF_ORDER] Expected Seq #144, got #155 -> discarded, resent ACK #144.
+[OUT_OF_ORDER] Expected Seq #144, got #157 -> discarded, resent ACK #144.
+[DUPLICATE] Seq #144 already received -> resent ACK #145.
+[OUT_OF_ORDER] Expected Seq #156, got #157 -> discarded, resent ACK #156.
+[OUT_OF_ORDER] Expected Seq #157, got #159 -> discarded, resent ACK #157.
+[OUT_OF_ORDER] Expected Seq #157, got #158 -> discarded, resent ACK #157.
+[OUT_OF_ORDER] Expected Seq #157, got #160 -> discarded, resent ACK #157.
+[OUT_OF_ORDER] Expected Seq #157, got #161 -> discarded, resent ACK #157.
+[OUT_OF_ORDER] Expected Seq #157, got #162 -> discarded, resent ACK #157.
+[OUT_OF_ORDER] Expected Seq #158, got #163 -> discarded, resent ACK #158.
+[OUT_OF_ORDER] Expected Seq #158, got #164 -> discarded, resent ACK #158.
+[DUPLICATE] Seq #157 already received -> resent ACK #158.
+[OUT_OF_ORDER] Expected Seq #159, got #160 -> discarded, resent ACK #159.
+[OUT_OF_ORDER] Expected Seq #160, got #161 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #162 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #163 -> discarded, resent ACK #160.
+[OUT_OF_ORDER] Expected Seq #160, got #164 -> discarded, resent ACK #160.
+[DUPLICATE] Seq #158 already received -> resent ACK #161.
+[OUT_OF_ORDER] Expected Seq #183, got #184 -> discarded, resent ACK #183.
+[OUT_OF_ORDER] Expected Seq #184, got #185 -> discarded, resent ACK #184.
+[OUT_OF_ORDER] Expected Seq #184, got #186 -> discarded, resent ACK #184.
+[OUT_OF_ORDER] Expected Seq #184, got #187 -> discarded, resent ACK #184.
+[OUT_OF_ORDER] Expected Seq #184, got #188 -> discarded, resent ACK #184.
+[OUT_OF_ORDER] Expected Seq #184, got #189 -> discarded, resent ACK #184.
+[OUT_OF_ORDER] Expected Seq #184, got #190 -> discarded, resent ACK #184.
+[OUT_OF_ORDER] Expected Seq #185, got #191 -> discarded, resent ACK #185.
+[OUT_OF_ORDER] Expected Seq #185, got #192 -> discarded, resent ACK #185.
+[DUPLICATE] Seq #184 already received -> resent ACK #185.
+[OUT_OF_ORDER] Expected Seq #189, got #190 -> discarded, resent ACK #189.
+[OUT_OF_ORDER] Expected Seq #190, got #191 -> discarded, resent ACK #190.
+[OUT_OF_ORDER] Expected Seq #190, got #192 -> discarded, resent ACK #190.
+[DUPLICATE] Seq #185 already received -> resent ACK #190.
+[OUT_OF_ORDER] Expected Seq #191, got #193 -> discarded, resent ACK #191.
+[DUPLICATE] Seq #190 already received -> resent ACK #191.
+[OUT_OF_ORDER] Expected Seq #191, got #192 -> discarded, resent ACK #191.
+[OUT_OF_ORDER] Expected Seq #192, got #193 -> discarded, resent ACK #192.
+[OUT_OF_ORDER] Expected Seq #192, got #194 -> discarded, resent ACK #192.
+[DUPLICATE] Seq #191 already received -> resent ACK #192.
+[OUT_OF_ORDER] Expected Seq #193, got #195 -> discarded, resent ACK #193.
+[DUPLICATE] Seq #192 already received -> resent ACK #193.
+[OUT_OF_ORDER] Expected Seq #196, got #197 -> discarded, resent ACK #196.
+[OUT_OF_ORDER] Expected Seq #197, got #198 -> discarded, resent ACK #197.
+[OUT_OF_ORDER] Expected Seq #197, got #199 -> discarded, resent ACK #197.
+[OUT_OF_ORDER] Expected Seq #217, got #218 -> discarded, resent ACK #217.
+[OUT_OF_ORDER] Expected Seq #218, got #219 -> discarded, resent ACK #218.
+[OUT_OF_ORDER] Expected Seq #218, got #220 -> discarded, resent ACK #218.
+[OUT_OF_ORDER] Expected Seq #218, got #221 -> discarded, resent ACK #218.
+[OUT_OF_ORDER] Expected Seq #218, got #222 -> discarded, resent ACK #218.
+[OUT_OF_ORDER] Expected Seq #218, got #223 -> discarded, resent ACK #218.
+[DUPLICATE] Seq #218 already received -> resent ACK #219.
+[OUT_OF_ORDER] Expected Seq #219, got #224 -> discarded, resent ACK #219.
+[OUT_OF_ORDER] Expected Seq #221, got #222 -> discarded, resent ACK #221.
+[OUT_OF_ORDER] Expected Seq #222, got #223 -> discarded, resent ACK #222.
+[OUT_OF_ORDER] Expected Seq #222, got #224 -> discarded, resent ACK #222.
+[OUT_OF_ORDER] Expected Seq #222, got #225 -> discarded, resent ACK #222.
+[OUT_OF_ORDER] Expected Seq #223, got #226 -> discarded, resent ACK #223.
+[DUPLICATE] Seq #222 already received -> resent ACK #223.
+[OUT_OF_ORDER] Expected Seq #251, got #252 -> discarded, resent ACK #251.
+[OUT_OF_ORDER] Expected Seq #252, got #253 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #254 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #256 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #255 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #257 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #258 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #252, got #259 -> discarded, resent ACK #252.
+[OUT_OF_ORDER] Expected Seq #253, got #260 -> discarded, resent ACK #253.
+[OUT_OF_ORDER] Expected Seq #253, got #261 -> discarded, resent ACK #253.
+[OUT_OF_ORDER] Expected Seq #253, got #262 -> discarded, resent ACK #253.
+[DUPLICATE] Seq #253 already received -> resent ACK #254.
+[OUT_OF_ORDER] Expected Seq #306, got #307 -> discarded, resent ACK #306.
+[OUT_OF_ORDER] Expected Seq #307, got #308 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #309 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #311 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #310 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #312 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #313 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #314 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #315 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #307, got #316 -> discarded, resent ACK #307.
+[OUT_OF_ORDER] Expected Seq #308, got #317 -> discarded, resent ACK #308.
+[OUT_OF_ORDER] Expected Seq #308, got #318 -> discarded, resent ACK #308.
+[OUT_OF_ORDER] Expected Seq #308, got #319 -> discarded, resent ACK #308.
+[OUT_OF_ORDER] Expected Seq #308, got #320 -> discarded, resent ACK #308.
+[DUPLICATE] Seq #308 already received -> resent ACK #310.
+[OUT_OF_ORDER] Expected Seq #312, got #313 -> discarded, resent ACK #312.
+[OUT_OF_ORDER] Expected Seq #313, got #314 -> discarded, resent ACK #313.
+[OUT_OF_ORDER] Expected Seq #313, got #316 -> discarded, resent ACK #313.
+[OUT_OF_ORDER] Expected Seq #313, got #315 -> discarded, resent ACK #313.
+[OUT_OF_ORDER] Expected Seq #313, got #317 -> discarded, resent ACK #313.
+[OUT_OF_ORDER] Expected Seq #313, got #318 -> discarded, resent ACK #313.
+[OUT_OF_ORDER] Expected Seq #313, got #319 -> discarded, resent ACK #313.
+[OUT_OF_ORDER] Expected Seq #313, got #320 -> discarded, resent ACK #313.
+[OUT_OF_ORDER] Expected Seq #314, got #321 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #326, got #327 -> discarded, resent ACK #326.
+[OUT_OF_ORDER] Expected Seq #327, got #328 -> discarded, resent ACK #327.
+[OUT_OF_ORDER] Expected Seq #327, got #329 -> discarded, resent ACK #327.
+[OUT_OF_ORDER] Expected Seq #327, got #330 -> discarded, resent ACK #327.
+[OUT_OF_ORDER] Expected Seq #327, got #331 -> discarded, resent ACK #327.
+[OUT_OF_ORDER] Expected Seq #328, got #332 -> discarded, resent ACK #328.
+[OUT_OF_ORDER] Expected Seq #341, got #342 -> discarded, resent ACK #341.
+[OUT_OF_ORDER] Expected Seq #342, got #343 -> discarded, resent ACK #342.
+[OUT_OF_ORDER] Expected Seq #342, got #344 -> discarded, resent ACK #342.
+[OUT_OF_ORDER] Expected Seq #342, got #345 -> discarded, resent ACK #342.
+[OUT_OF_ORDER] Expected Seq #342, got #346 -> discarded, resent ACK #342.
+[OUT_OF_ORDER] Expected Seq #343, got #347 -> discarded, resent ACK #343.
+[DUPLICATE] Seq #342 already received -> resent ACK #344.
+[OUT_OF_ORDER] Expected Seq #354, got #355 -> discarded, resent ACK #354.
+[OUT_OF_ORDER] Expected Seq #355, got #356 -> discarded, resent ACK #355.
+[OUT_OF_ORDER] Expected Seq #355, got #357 -> discarded, resent ACK #355.
+[OUT_OF_ORDER] Expected Seq #355, got #358 -> discarded, resent ACK #355.
+[OUT_OF_ORDER] Expected Seq #355, got #359 -> discarded, resent ACK #355.
+[OUT_OF_ORDER] Expected Seq #355, got #360 -> discarded, resent ACK #355.
+[OUT_OF_ORDER] Expected Seq #356, got #361 -> discarded, resent ACK #356.
+[OUT_OF_ORDER] Expected Seq #356, got #362 -> discarded, resent ACK #356.
+[DUPLICATE] Seq #355 already received -> resent ACK #356.
+[OUT_OF_ORDER] Expected Seq #360, got #361 -> discarded, resent ACK #360.
+[OUT_OF_ORDER] Expected Seq #361, got #362 -> discarded, resent ACK #361.
+[DUPLICATE] Seq #356 already received -> resent ACK #361.
+[OUT_OF_ORDER] Expected Seq #361, got #363 -> discarded, resent ACK #361.
+[OUT_OF_ORDER] Expected Seq #362, got #364 -> discarded, resent ACK #362.
+[DUPLICATE] Seq #361 already received -> resent ACK #363.
+[OUT_OF_ORDER] Expected Seq #366, got #367 -> discarded, resent ACK #366.
+[OUT_OF_ORDER] Expected Seq #367, got #368 -> discarded, resent ACK #367.
+[OUT_OF_ORDER] Expected Seq #367, got #369 -> discarded, resent ACK #367.
+[OUT_OF_ORDER] Expected Seq #367, got #370 -> discarded, resent ACK #367.
+[OUT_OF_ORDER] Expected Seq #368, got #371 -> discarded, resent ACK #368.
+[DUPLICATE] Seq #367 already received -> resent ACK #368.
+[OUT_OF_ORDER] Expected Seq #382, got #383 -> discarded, resent ACK #382.
+[OUT_OF_ORDER] Expected Seq #383, got #384 -> discarded, resent ACK #383.
+[OUT_OF_ORDER] Expected Seq #383, got #385 -> discarded, resent ACK #383.
+[OUT_OF_ORDER] Expected Seq #383, got #386 -> discarded, resent ACK #383.
+[OUT_OF_ORDER] Expected Seq #383, got #387 -> discarded, resent ACK #383.
+[OUT_OF_ORDER] Expected Seq #383, got #388 -> discarded, resent ACK #383.
+[OUT_OF_ORDER] Expected Seq #384, got #389 -> discarded, resent ACK #384.
+[DUPLICATE] Seq #383 already received -> resent ACK #384.
+[OUT_OF_ORDER] Expected Seq #394, got #395 -> discarded, resent ACK #394.
+[OUT_OF_ORDER] Expected Seq #395, got #396 -> discarded, resent ACK #395.
+[OUT_OF_ORDER] Expected Seq #395, got #397 -> discarded, resent ACK #395.
+[OUT_OF_ORDER] Expected Seq #395, got #398 -> discarded, resent ACK #395.
+[OUT_OF_ORDER] Expected Seq #395, got #399 -> discarded, resent ACK #395.
+[OUT_OF_ORDER] Expected Seq #396, got #400 -> discarded, resent ACK #396.
+[DUPLICATE] Seq #395 already received -> resent ACK #396.
+[OUT_OF_ORDER] Expected Seq #426, got #427 -> discarded, resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #427, got #428 -> discarded, resent ACK #427.
+[OUT_OF_ORDER] Expected Seq #427, got #429 -> discarded, resent ACK #427.
+[OUT_OF_ORDER] Expected Seq #427, got #430 -> discarded, resent ACK #427.
+[OUT_OF_ORDER] Expected Seq #427, got #431 -> discarded, resent ACK #427.
+[OUT_OF_ORDER] Expected Seq #427, got #432 -> discarded, resent ACK #427.
+[OUT_OF_ORDER] Expected Seq #427, got #433 -> discarded, resent ACK #427.
+[OUT_OF_ORDER] Expected Seq #428, got #434 -> discarded, resent ACK #428.
+[OUT_OF_ORDER] Expected Seq #428, got #435 -> discarded, resent ACK #428.
+[OUT_OF_ORDER] Expected Seq #428, got #436 -> discarded, resent ACK #428.
+[DUPLICATE] Seq #428 already received -> resent ACK #429.
+[OUT_OF_ORDER] Expected Seq #431, got #432 -> discarded, resent ACK #431.
+[OUT_OF_ORDER] Expected Seq #432, got #433 -> discarded, resent ACK #432.
+[OUT_OF_ORDER] Expected Seq #432, got #434 -> discarded, resent ACK #432.
+[OUT_OF_ORDER] Expected Seq #432, got #435 -> discarded, resent ACK #432.
+[OUT_OF_ORDER] Expected Seq #432, got #436 -> discarded, resent ACK #432.
+[OUT_OF_ORDER] Expected Seq #459, got #460 -> discarded, resent ACK #459.
+[OUT_OF_ORDER] Expected Seq #460, got #461 -> discarded, resent ACK #460.
+[OUT_OF_ORDER] Expected Seq #460, got #462 -> discarded, resent ACK #460.
+[OUT_OF_ORDER] Expected Seq #460, got #463 -> discarded, resent ACK #460.
+[OUT_OF_ORDER] Expected Seq #460, got #464 -> discarded, resent ACK #460.
+[OUT_OF_ORDER] Expected Seq #460, got #465 -> discarded, resent ACK #460.
+[OUT_OF_ORDER] Expected Seq #460, got #466 -> discarded, resent ACK #460.
+[OUT_OF_ORDER] Expected Seq #461, got #467 -> discarded, resent ACK #461.
+[OUT_OF_ORDER] Expected Seq #461, got #468 -> discarded, resent ACK #461.
+[OUT_OF_ORDER] Expected Seq #466, got #467 -> discarded, resent ACK #466.
+[OUT_OF_ORDER] Expected Seq #467, got #468 -> discarded, resent ACK #467.
+[OUT_OF_ORDER] Expected Seq #467, got #469 -> discarded, resent ACK #467.
+[OUT_OF_ORDER] Expected Seq #479, got #480 -> discarded, resent ACK #479.
+[OUT_OF_ORDER] Expected Seq #480, got #481 -> discarded, resent ACK #480.
+[OUT_OF_ORDER] Expected Seq #480, got #482 -> discarded, resent ACK #480.
+[OUT_OF_ORDER] Expected Seq #480, got #483 -> discarded, resent ACK #480.
+[OUT_OF_ORDER] Expected Seq #480, got #484 -> discarded, resent ACK #480.
+[OUT_OF_ORDER] Expected Seq #481, got #485 -> discarded, resent ACK #481.
+[OUT_OF_ORDER] Expected Seq #494, got #495 -> discarded, resent ACK #494.
+[OUT_OF_ORDER] Expected Seq #495, got #496 -> discarded, resent ACK #495.
+[OUT_OF_ORDER] Expected Seq #495, got #497 -> discarded, resent ACK #495.
+[OUT_OF_ORDER] Expected Seq #495, got #498 -> discarded, resent ACK #495.
+[OUT_OF_ORDER] Expected Seq #495, got #499 -> discarded, resent ACK #495.
+[OUT_OF_ORDER] Expected Seq #496, got #500 -> discarded, resent ACK #496.
+[DUPLICATE] Seq #495 already received -> resent ACK #496.
+[OUT_OF_ORDER] Expected Seq #502, got #503 -> discarded, resent ACK #502.
+[OUT_OF_ORDER] Expected Seq #503, got #504 -> discarded, resent ACK #503.
+[OUT_OF_ORDER] Expected Seq #503, got #505 -> discarded, resent ACK #503.
+[OUT_OF_ORDER] Expected Seq #503, got #506 -> discarded, resent ACK #503.
+[OUT_OF_ORDER] Expected Seq #503, got #507 -> discarded, resent ACK #503.
+[OUT_OF_ORDER] Expected Seq #504, got #508 -> discarded, resent ACK #504.
+[DUPLICATE] Seq #503 already received -> resent ACK #504.
+[OUT_OF_ORDER] Expected Seq #509, got #510 -> discarded, resent ACK #509.
+[OUT_OF_ORDER] Expected Seq #510, got #511 -> discarded, resent ACK #510.
+[OUT_OF_ORDER] Expected Seq #510, got #512 -> discarded, resent ACK #510.
+Saved recv_sample.bin (512000 bytes).
+
+
+
+T7 , T8 :
+Enter command:  send sample.bin gbn 0.05 0 15 0
+[CONN] SYN -> SYN-ACK -> ACK (ESTABLISHED)
+[LOSS] Seq #14 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #14 -> [RETRANSMIT] Seq #14 (ssthresh=7.0 MSS, cwnd=10.0 MSS)
+[LOSS] Seq #33 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #15 -> [RETRANSMIT] Seq #15 (ssthresh=3.5 MSS, cwnd=6.5 MSS)
+[LOSS] Seq #21 dropped by channel
+[TIMEOUT] Seq #16 (RTO = 106.0 ms) -> [RETRANSMIT] Window Seq #16..#33 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #21 -> [RETRANSMIT] Seq #21 (ssthresh=1.8 MSS, cwnd=4.8 MSS)
+[LOSS] Seq #30 dropped by channel
+[TIMEOUT] Seq #22 (RTO = 106.0 ms) -> [RETRANSMIT] Window Seq #22..#33 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #30 -> [RETRANSMIT] Seq #30 (ssthresh=2.2 MSS, cwnd=5.2 MSS)
+[TIMEOUT] Seq #31 (RTO = 106.0 ms) -> [RETRANSMIT] Window Seq #31..#34 (cwnd reset to 1 MSS)
+[LOSS] Seq #48 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #48 -> [RETRANSMIT] Seq #48 (ssthresh=3.0 MSS, cwnd=6.0 MSS)
+[TIMEOUT] Seq #49 (RTO = 63.0 ms) -> [RETRANSMIT] Window Seq #49..#55 (cwnd reset to 1 MSS)
+[LOSS] Seq #60 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #60 -> [RETRANSMIT] Seq #60 (ssthresh=2.5 MSS, cwnd=5.5 MSS)
+[LOSS] Seq #63 dropped by channel
+[TIMEOUT] Seq #60 (RTO = 51.0 ms) -> [RETRANSMIT] Window Seq #60..#64 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #63 (RTO = 51.0 ms) -> [RETRANSMIT] Window Seq #63..#65 (cwnd reset to 1 MSS)
+[LOSS] Seq #72 dropped by channel
+[LOSS] Seq #73 dropped by channel
+[LOSS] Seq #73 dropped by channel
+[TIMEOUT] Seq #72 (RTO = 86.0 ms) -> [RETRANSMIT] Window Seq #72..#75 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #73 (RTO = 86.0 ms) -> [RETRANSMIT] Window Seq #73..#75 (cwnd reset to 1 MSS)
+[LOSS] Seq #108 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #108 -> [RETRANSMIT] Seq #108 (ssthresh=4.3 MSS, cwnd=7.3 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #109 -> [RETRANSMIT] Seq #109 (ssthresh=2.1 MSS, cwnd=5.1 MSS)
+[LOSS] Seq #116 dropped by channel
+[TIMEOUT] Seq #110 (RTO = 109.0 ms) -> [RETRANSMIT] Window Seq #110..#118 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #116 (RTO = 109.0 ms) -> [RETRANSMIT] Window Seq #116..#118 (cwnd reset to 1 MSS)
+[LOSS] Seq #128 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #128 -> [RETRANSMIT] Seq #128 (ssthresh=2.6 MSS, cwnd=5.6 MSS)
+[TIMEOUT] Seq #129 (RTO = 77.0 ms) -> [RETRANSMIT] Window Seq #129..#133 (cwnd reset to 1 MSS)
+[LOSS] Seq #137 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #137 -> [RETRANSMIT] Seq #137 (ssthresh=2.2 MSS, cwnd=5.2 MSS)
+[TIMEOUT] Seq #137 (RTO = 72.0 ms) -> [RETRANSMIT] Window Seq #137..#141 (cwnd reset to 1 MSS)
+[LOSS] Seq #176 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #176 -> [RETRANSMIT] Seq #176 (ssthresh=4.6 MSS, cwnd=7.6 MSS)
+[LOSS] Seq #186 dropped by channel
+[TIMEOUT] Seq #177 (RTO = 59.0 ms) -> [RETRANSMIT] Window Seq #177..#187 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #193 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #193..#198 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #199 -> [RETRANSMIT] Seq #199 (ssthresh=2.4 MSS, cwnd=5.4 MSS)
+[LOSS] Seq #210 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #210 -> [RETRANSMIT] Seq #210 (ssthresh=2.6 MSS, cwnd=5.6 MSS)
+[TIMEOUT] Seq #210 (RTO = 74.0 ms) -> [RETRANSMIT] Window Seq #210..#215 (cwnd reset to 1 MSS)
+[LOSS] Seq #228 dropped by channel
+[TIMEOUT] Seq #228 (RTO = 57.0 ms) -> [RETRANSMIT] Window Seq #228..#233 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #228 -> [RETRANSMIT] Seq #228 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #257 dropped by channel
+[LOSS] Seq #259 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #257 -> [RETRANSMIT] Seq #257 (ssthresh=3.9 MSS, cwnd=6.9 MSS)
+[TIMEOUT] Seq #258 (RTO = 111.0 ms) -> [RETRANSMIT] Window Seq #258..#264 (cwnd reset to 1 MSS)
+[LOSS] Seq #314 dropped by channel
+[LOSS] Seq #323 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #314 -> [RETRANSMIT] Seq #314 (ssthresh=5.4 MSS, cwnd=8.4 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #315 -> [RETRANSMIT] Seq #315 (ssthresh=2.7 MSS, cwnd=5.7 MSS)
+[TIMEOUT] Seq #315 (RTO = 70.0 ms) -> [RETRANSMIT] Window Seq #315..#326 (cwnd reset to 1 MSS)
+[LOSS] Seq #337 dropped by channel
+[TIMEOUT] Seq #337 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #337..#343 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #337 -> [RETRANSMIT] Seq #337 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #346 dropped by channel
+[TIMEOUT] Seq #344 (RTO = 50.0 ms) -> [RETRANSMIT] Window Seq #344..#346 (cwnd reset to 1 MSS)
+[LOSS] Seq #349 dropped by channel
+[TIMEOUT] Seq #349 (RTO = 76.0 ms) -> [RETRANSMIT] Window Seq #349..#351 (cwnd reset to 1 MSS)
+[LOSS] Seq #358 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #358 -> [RETRANSMIT] Seq #358 (ssthresh=2.3 MSS, cwnd=5.3 MSS)
+[TIMEOUT] Seq #358 (RTO = 69.0 ms) -> [RETRANSMIT] Window Seq #358..#362 (cwnd reset to 1 MSS)
+[LOSS] Seq #372 dropped by channel
+[TIMEOUT] Seq #370 (RTO = 56.0 ms) -> [RETRANSMIT] Window Seq #370..#374 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #372 -> [RETRANSMIT] Seq #372 (ssthresh=1.5 MSS, cwnd=4.5 MSS)
+[TIMEOUT] Seq #375 (RTO = 56.0 ms) -> [RETRANSMIT] Window Seq #375..#376 (cwnd reset to 1 MSS)
+[LOSS] Seq #379 dropped by channel
+[TIMEOUT] Seq #379 (RTO = 53.0 ms) -> [RETRANSMIT] Window Seq #379..#381 (cwnd reset to 1 MSS)
+[LOSS] Seq #386 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #386 -> [RETRANSMIT] Seq #386 (ssthresh=2.0 MSS, cwnd=5.0 MSS)
+[TIMEOUT] Seq #386 (RTO = 66.0 ms) -> [RETRANSMIT] Window Seq #386..#390 (cwnd reset to 1 MSS)
+[LOSS] Seq #423 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #423 -> [RETRANSMIT] Seq #423 (ssthresh=4.5 MSS, cwnd=7.5 MSS)
+[LOSS] Seq #426 dropped by channel
+[TIMEOUT] Seq #423 (RTO = 66.0 ms) -> [RETRANSMIT] Window Seq #423..#433 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #424 -> [RETRANSMIT] Seq #424 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #426 -> [RETRANSMIT] Seq #426 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[TIMEOUT] Seq #427 (RTO = 66.0 ms) -> [RETRANSMIT] Window Seq #427..#434 (cwnd reset to 1 MSS)
+[LOSS] Seq #450 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #450 -> [RETRANSMIT] Seq #450 (ssthresh=3.5 MSS, cwnd=6.5 MSS)
+[TIMEOUT] Seq #450 (RTO = 74.0 ms) -> [RETRANSMIT] Window Seq #450..#458 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #451 -> [RETRANSMIT] Seq #451 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #476 dropped by channel
+[FAST_RTX] 3 dup ACKs for Seq #476 -> [RETRANSMIT] Seq #476 (ssthresh=3.6 MSS, cwnd=6.6 MSS)
+[LOSS] Seq #477 dropped by channel
+[TIMEOUT] Seq #476 (RTO = 60.0 ms) -> [RETRANSMIT] Window Seq #476..#484 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #477 -> [RETRANSMIT] Seq #477 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[TIMEOUT] Seq #477 (RTO = 60.0 ms) -> [RETRANSMIT] Window Seq #477..#487 (cwnd reset to 1 MSS)
+[FAST_RTX] 3 dup ACKs for Seq #478 -> [RETRANSMIT] Seq #478 (ssthresh=1.0 MSS, cwnd=4.0 MSS)
+[LOSS] Seq #511 dropped by channel
+[LOSS] Seq #511 dropped by channel
+[TIMEOUT] Seq #511 (RTO = 57.0 ms) -> [RETRANSMIT] Window Seq #511..#512 (cwnd reset to 1 MSS)
+[TIMEOUT] Seq #511 (RTO = 114.0 ms) -> [RETRANSMIT] Window Seq #511..#512 (cwnd reset to 1 MSS)
+[CONN] FIN -> ACK -> FIN -> ACK (TIME_WAIT -> CLOSED)
+Mode            : gbn
+Status          : OK
+File            : sample.bin (512000 bytes)
+Packets Sent    : 752 (Retransmissions: 240, FastRtx: 29, Timeouts: 33)
+Completion Time : 7.99 s
+Throughput      : 91.88 KiB/s | Goodput: 62.56 KiB/s
+Final EstRTT    : 34.5 ms | Final RTO: 57.0 ms
+Integrity       : MATCH
+Enter command: plot
+Congestion control chart saved to cwnd_plot.png
+
+
+Receive: 
+[OUT_OF_ORDER] Expected Seq #14, got #15 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #16 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #17 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #18 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #19 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #20 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #21 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #22 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #23 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #24 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #25 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #26 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #14, got #27 -> discarded, resent ACK #14.
+[OUT_OF_ORDER] Expected Seq #15, got #28 -> discarded, resent ACK #15.
+[OUT_OF_ORDER] Expected Seq #15, got #29 -> discarded, resent ACK #15.
+[OUT_OF_ORDER] Expected Seq #15, got #30 -> discarded, resent ACK #15.
+[OUT_OF_ORDER] Expected Seq #15, got #31 -> discarded, resent ACK #15.
+[OUT_OF_ORDER] Expected Seq #15, got #32 -> discarded, resent ACK #15.
+[OUT_OF_ORDER] Expected Seq #21, got #22 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #23 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #24 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #25 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #26 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #27 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #28 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #29 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #30 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #31 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #32 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #21, got #33 -> discarded, resent ACK #21.
+[OUT_OF_ORDER] Expected Seq #30, got #31 -> discarded, resent ACK #30.
+[OUT_OF_ORDER] Expected Seq #30, got #32 -> discarded, resent ACK #30.
+[OUT_OF_ORDER] Expected Seq #30, got #33 -> discarded, resent ACK #30.
+[OUT_OF_ORDER] Expected Seq #31, got #34 -> discarded, resent ACK #31.
+[OUT_OF_ORDER] Expected Seq #48, got #49 -> discarded, resent ACK #48.
+[OUT_OF_ORDER] Expected Seq #48, got #50 -> discarded, resent ACK #48.
+[OUT_OF_ORDER] Expected Seq #48, got #51 -> discarded, resent ACK #48.
+[OUT_OF_ORDER] Expected Seq #48, got #52 -> discarded, resent ACK #48.
+[OUT_OF_ORDER] Expected Seq #48, got #53 -> discarded, resent ACK #48.
+[OUT_OF_ORDER] Expected Seq #49, got #54 -> discarded, resent ACK #49.
+[OUT_OF_ORDER] Expected Seq #49, got #55 -> discarded, resent ACK #49.
+[OUT_OF_ORDER] Expected Seq #60, got #61 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #60, got #62 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #60, got #63 -> discarded, resent ACK #60.
+[OUT_OF_ORDER] Expected Seq #61, got #64 -> discarded, resent ACK #61.
+[DUPLICATE] Seq #60 already received -> resent ACK #61.
+[OUT_OF_ORDER] Expected Seq #63, got #64 -> discarded, resent ACK #63.
+[OUT_OF_ORDER] Expected Seq #63, got #65 -> discarded, resent ACK #63.
+[OUT_OF_ORDER] Expected Seq #72, got #74 -> discarded, resent ACK #72.
+[OUT_OF_ORDER] Expected Seq #72, got #75 -> discarded, resent ACK #72.
+[OUT_OF_ORDER] Expected Seq #73, got #74 -> discarded, resent ACK #73.
+[OUT_OF_ORDER] Expected Seq #73, got #75 -> discarded, resent ACK #73.
+[OUT_OF_ORDER] Expected Seq #108, got #109 -> discarded, resent ACK #108.
+[OUT_OF_ORDER] Expected Seq #108, got #110 -> discarded, resent ACK #108.
+[OUT_OF_ORDER] Expected Seq #108, got #111 -> discarded, resent ACK #108.
+[OUT_OF_ORDER] Expected Seq #108, got #112 -> discarded, resent ACK #108.
+[OUT_OF_ORDER] Expected Seq #108, got #113 -> discarded, resent ACK #108.
+[OUT_OF_ORDER] Expected Seq #108, got #114 -> discarded, resent ACK #108.
+[OUT_OF_ORDER] Expected Seq #108, got #115 -> discarded, resent ACK #108.
+[OUT_OF_ORDER] Expected Seq #109, got #116 -> discarded, resent ACK #109.
+[OUT_OF_ORDER] Expected Seq #109, got #117 -> discarded, resent ACK #109.
+[OUT_OF_ORDER] Expected Seq #109, got #118 -> discarded, resent ACK #109.
+[OUT_OF_ORDER] Expected Seq #116, got #117 -> discarded, resent ACK #116.
+[OUT_OF_ORDER] Expected Seq #116, got #118 -> discarded, resent ACK #116.
+[OUT_OF_ORDER] Expected Seq #128, got #129 -> discarded, resent ACK #128.
+[OUT_OF_ORDER] Expected Seq #128, got #130 -> discarded, resent ACK #128.
+[OUT_OF_ORDER] Expected Seq #128, got #131 -> discarded, resent ACK #128.
+[OUT_OF_ORDER] Expected Seq #128, got #132 -> discarded, resent ACK #128.
+[OUT_OF_ORDER] Expected Seq #129, got #133 -> discarded, resent ACK #129.
+[OUT_OF_ORDER] Expected Seq #137, got #138 -> discarded, resent ACK #137.
+[OUT_OF_ORDER] Expected Seq #137, got #139 -> discarded, resent ACK #137.
+[OUT_OF_ORDER] Expected Seq #137, got #140 -> discarded, resent ACK #137.
+[OUT_OF_ORDER] Expected Seq #138, got #141 -> discarded, resent ACK #138.
+[DUPLICATE] Seq #137 already received -> resent ACK #138.
+[OUT_OF_ORDER] Expected Seq #176, got #177 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #176, got #178 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #176, got #179 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #176, got #180 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #176, got #181 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #176, got #182 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #176, got #183 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #176, got #184 -> discarded, resent ACK #176.
+[OUT_OF_ORDER] Expected Seq #177, got #185 -> discarded, resent ACK #177.
+[OUT_OF_ORDER] Expected Seq #177, got #187 -> discarded, resent ACK #177.
+[DUPLICATE] Seq #193 already received -> resent ACK #199.
+[DUPLICATE] Seq #194 already received -> resent ACK #199.
+[DUPLICATE] Seq #195 already received -> resent ACK #199.
+[DUPLICATE] Seq #196 already received -> resent ACK #199.
+[DUPLICATE] Seq #197 already received -> resent ACK #199.
+[DUPLICATE] Seq #198 already received -> resent ACK #199.
+[DUPLICATE] Seq #199 already received -> resent ACK #203.
+[OUT_OF_ORDER] Expected Seq #210, got #211 -> discarded, resent ACK #210.
+[OUT_OF_ORDER] Expected Seq #210, got #212 -> discarded, resent ACK #210.
+[OUT_OF_ORDER] Expected Seq #210, got #213 -> discarded, resent ACK #210.
+[OUT_OF_ORDER] Expected Seq #210, got #214 -> discarded, resent ACK #210.
+[OUT_OF_ORDER] Expected Seq #211, got #215 -> discarded, resent ACK #211.
+[DUPLICATE] Seq #210 already received -> resent ACK #211.
+[OUT_OF_ORDER] Expected Seq #228, got #229 -> discarded, resent ACK #228.
+[OUT_OF_ORDER] Expected Seq #228, got #230 -> discarded, resent ACK #228.
+[OUT_OF_ORDER] Expected Seq #228, got #231 -> discarded, resent ACK #228.
+[OUT_OF_ORDER] Expected Seq #228, got #232 -> discarded, resent ACK #228.
+[OUT_OF_ORDER] Expected Seq #228, got #233 -> discarded, resent ACK #228.
+[DUPLICATE] Seq #228 already received -> resent ACK #234.
+[OUT_OF_ORDER] Expected Seq #257, got #258 -> discarded, resent ACK #257.
+[OUT_OF_ORDER] Expected Seq #257, got #260 -> discarded, resent ACK #257.
+[OUT_OF_ORDER] Expected Seq #257, got #261 -> discarded, resent ACK #257.
+[OUT_OF_ORDER] Expected Seq #257, got #262 -> discarded, resent ACK #257.
+[OUT_OF_ORDER] Expected Seq #257, got #263 -> discarded, resent ACK #257.
+[OUT_OF_ORDER] Expected Seq #258, got #264 -> discarded, resent ACK #258.
+[OUT_OF_ORDER] Expected Seq #314, got #315 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #314, got #316 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #314, got #317 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #314, got #318 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #314, got #319 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #314, got #320 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #314, got #321 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #314, got #322 -> discarded, resent ACK #314.
+[OUT_OF_ORDER] Expected Seq #315, got #324 -> discarded, resent ACK #315.
+[OUT_OF_ORDER] Expected Seq #315, got #325 -> discarded, resent ACK #315.
+[OUT_OF_ORDER] Expected Seq #315, got #326 -> discarded, resent ACK #315.
+[DUPLICATE] Seq #315 already received -> resent ACK #316.
+[OUT_OF_ORDER] Expected Seq #337, got #338 -> discarded, resent ACK #337.
+[OUT_OF_ORDER] Expected Seq #337, got #339 -> discarded, resent ACK #337.
+[OUT_OF_ORDER] Expected Seq #337, got #340 -> discarded, resent ACK #337.
+[OUT_OF_ORDER] Expected Seq #337, got #341 -> discarded, resent ACK #337.
+[OUT_OF_ORDER] Expected Seq #337, got #342 -> discarded, resent ACK #337.
+[OUT_OF_ORDER] Expected Seq #337, got #343 -> discarded, resent ACK #337.
+[DUPLICATE] Seq #337 already received -> resent ACK #344.
+[DUPLICATE] Seq #344 already received -> resent ACK #346.
+[DUPLICATE] Seq #345 already received -> resent ACK #346.
+[OUT_OF_ORDER] Expected Seq #349, got #350 -> discarded, resent ACK #349.
+[OUT_OF_ORDER] Expected Seq #349, got #351 -> discarded, resent ACK #349.
+[OUT_OF_ORDER] Expected Seq #358, got #359 -> discarded, resent ACK #358.
+[OUT_OF_ORDER] Expected Seq #358, got #360 -> discarded, resent ACK #358.
+[OUT_OF_ORDER] Expected Seq #358, got #361 -> discarded, resent ACK #358.
+[OUT_OF_ORDER] Expected Seq #359, got #362 -> discarded, resent ACK #359.
+[DUPLICATE] Seq #358 already received -> resent ACK #359.
+[OUT_OF_ORDER] Expected Seq #372, got #373 -> discarded, resent ACK #372.
+[OUT_OF_ORDER] Expected Seq #372, got #374 -> discarded, resent ACK #372.
+[DUPLICATE] Seq #370 already received -> resent ACK #372.
+[DUPLICATE] Seq #371 already received -> resent ACK #372.
+[DUPLICATE] Seq #372 already received -> resent ACK #375.
+[DUPLICATE] Seq #375 already received -> resent ACK #377.
+[DUPLICATE] Seq #376 already received -> resent ACK #377.
+[OUT_OF_ORDER] Expected Seq #379, got #380 -> discarded, resent ACK #379.
+[OUT_OF_ORDER] Expected Seq #379, got #381 -> discarded, resent ACK #379.
+[OUT_OF_ORDER] Expected Seq #386, got #387 -> discarded, resent ACK #386.
+[OUT_OF_ORDER] Expected Seq #386, got #388 -> discarded, resent ACK #386.
+[OUT_OF_ORDER] Expected Seq #386, got #389 -> discarded, resent ACK #386.
+[OUT_OF_ORDER] Expected Seq #387, got #390 -> discarded, resent ACK #387.
+[DUPLICATE] Seq #386 already received -> resent ACK #387.
+[OUT_OF_ORDER] Expected Seq #423, got #424 -> discarded, resent ACK #423.
+[OUT_OF_ORDER] Expected Seq #423, got #425 -> discarded, resent ACK #423.
+[OUT_OF_ORDER] Expected Seq #423, got #426 -> discarded, resent ACK #423.
+[OUT_OF_ORDER] Expected Seq #423, got #427 -> discarded, resent ACK #423.
+[OUT_OF_ORDER] Expected Seq #423, got #428 -> discarded, resent ACK #423.
+[OUT_OF_ORDER] Expected Seq #423, got #429 -> discarded, resent ACK #423.
+[OUT_OF_ORDER] Expected Seq #423, got #430 -> discarded, resent ACK #423.
+[OUT_OF_ORDER] Expected Seq #424, got #431 -> discarded, resent ACK #424.
+[OUT_OF_ORDER] Expected Seq #424, got #432 -> discarded, resent ACK #424.
+[OUT_OF_ORDER] Expected Seq #424, got #433 -> discarded, resent ACK #424.
+[DUPLICATE] Seq #423 already received -> resent ACK #424.
+[OUT_OF_ORDER] Expected Seq #426, got #427 -> discarded, resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #426, got #428 -> discarded, resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #426, got #429 -> discarded, resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #426, got #430 -> discarded, resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #426, got #431 -> discarded, resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #426, got #432 -> discarded, resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #426, got #433 -> discarded, resent ACK #426.
+[DUPLICATE] Seq #424 already received -> resent ACK #426.
+[OUT_OF_ORDER] Expected Seq #427, got #434 -> discarded, resent ACK #427.
+[OUT_OF_ORDER] Expected Seq #450, got #451 -> discarded, resent ACK #450.
+[OUT_OF_ORDER] Expected Seq #450, got #452 -> discarded, resent ACK #450.
+[OUT_OF_ORDER] Expected Seq #450, got #453 -> discarded, resent ACK #450.
+[OUT_OF_ORDER] Expected Seq #450, got #454 -> discarded, resent ACK #450.
+[OUT_OF_ORDER] Expected Seq #450, got #455 -> discarded, resent ACK #450.
+[OUT_OF_ORDER] Expected Seq #450, got #456 -> discarded, resent ACK #450.
+[OUT_OF_ORDER] Expected Seq #451, got #457 -> discarded, resent ACK #451.
+[OUT_OF_ORDER] Expected Seq #451, got #458 -> discarded, resent ACK #451.
+[DUPLICATE] Seq #450 already received -> resent ACK #451.
+[DUPLICATE] Seq #451 already received -> resent ACK #459.
+[OUT_OF_ORDER] Expected Seq #476, got #477 -> discarded, resent ACK #476.
+[OUT_OF_ORDER] Expected Seq #476, got #478 -> discarded, resent ACK #476.
+[OUT_OF_ORDER] Expected Seq #476, got #479 -> discarded, resent ACK #476.
+[OUT_OF_ORDER] Expected Seq #476, got #480 -> discarded, resent ACK #476.
+[OUT_OF_ORDER] Expected Seq #476, got #481 -> discarded, resent ACK #476.
+[OUT_OF_ORDER] Expected Seq #476, got #482 -> discarded, resent ACK #476.
+[OUT_OF_ORDER] Expected Seq #477, got #483 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #484 -> discarded, resent ACK #477.
+[DUPLICATE] Seq #476 already received -> resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #478 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #479 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #480 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #481 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #482 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #483 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #477, got #484 -> discarded, resent ACK #477.
+[OUT_OF_ORDER] Expected Seq #478, got #485 -> discarded, resent ACK #478.
+[OUT_OF_ORDER] Expected Seq #478, got #486 -> discarded, resent ACK #478.
+[OUT_OF_ORDER] Expected Seq #478, got #487 -> discarded, resent ACK #478.
+[DUPLICATE] Seq #477 already received -> resent ACK #478.
+[DUPLICATE] Seq #478 already received -> resent ACK #488.
+[OUT_OF_ORDER] Expected Seq #511, got #512 -> discarded, resent ACK #511.
+[OUT_OF_ORDER] Expected Seq #511, got #512 -> discarded, resent ACK #511.
+Saved recv_sample.bin (512000 bytes).
+
+
+T9:
+Enter command:  send sample.bin gbn 0 0 0 0
+[CONN] Sending SYN (attempt 1/5)... TIMEOUT
+[CONN] Sending SYN (attempt 2/5)... TIMEOUT
+[CONN] Sending SYN (attempt 3/5)... TIMEOUT
+[CONN] Sending SYN (attempt 4/5)... TIMEOUT
+[CONN] Sending SYN (attempt 5/5)... TIMEOUT -> Aborted.
+Mode            : gbn
+Status          : CONNECTION_ERROR
+File            : sample.bin (512000 bytes)
+Packets Sent    : 0 (Retransmissions: 0, FastRtx: 0, Timeouts: 5)
+Completion Time : 2.56 s
+Throughput      : - | Goodput: -
+Final EstRTT    : - | Final RTO: -
+Integrity       : -
+
+
+T10:
+
+Enter command: send missing.bin gbn 0 0 0 0
+Mode            : -
+Status          : INVALID_INPUT
+File            : missing.bin
+Packets Sent    : -
+Completion Time : -
+Throughput      : - | Goodput: -
+Final EstRTT    : - | Final RTO: -
+Integrity       : -
+Enter command: exit
+Bye.
+
+

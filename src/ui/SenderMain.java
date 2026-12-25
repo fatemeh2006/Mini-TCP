@@ -224,7 +224,7 @@ public class SenderMain implements MetricsListener {
 
                 int nextSeq = strategy.sendFile(file.toPath(), isn + 1, channel, receiverAddr, targetPort, rtt,
                         (activeMode == TransferMode.GBN || activeMode == TransferMode.SR) ? cc : null,
-                        FlowController.unlimited(), stats, this);
+                        FlowController.createDynamic(65535), stats, this);
                 channel.flushPending();
 
                 double rto = Math.max(rtt.getRtoMs(), 4.0 * delay + 100);

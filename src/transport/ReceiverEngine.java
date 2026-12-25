@@ -35,8 +35,13 @@ public class ReceiverEngine {
         try (OutputStream os = new BufferedOutputStream(Files.newOutputStream(outputFilePath))) {
             Run run = new Run(metadata.mode(), expectedFirstSeq, channel, os, flowBuffer);
             run.metaAck = metaAck;
-            fin = run.loop();
-            run.finish();
+            run.startReader();
+            try {
+                fin = run.loop();
+                run.finish();
+            } finally {
+                run.stopReader();
+            }
             unique = run.uniqueSegments;
         }
         IntegrityReport report = new IntegrityReport(
@@ -54,7 +59,8 @@ public class ReceiverEngine {
         final ReorderBuffer reorder;
         final TreeMap<Integer, byte[]> rawSegments;
         long uniqueSegments = 0;
-        long pendingInFlowBuffer = 0;
+        Thread reader;
+        volatile IOException writeError;
         Packet metaAck;
         final int base;
         Run(TransferMode mode, int firstSeq, UnreliableChannel channel, OutputStream os, BoundedReceiveBuffer fb) {
@@ -67,6 +73,29 @@ public class ReceiverEngine {
             this.reorder = mode == TransferMode.SR ? new ReorderBuffer(firstSeq) : null;
             this.rawSegments = mode == TransferMode.RAW ? new TreeMap<>() : null;
         }
+        /** The application side: consumes the receive buffer independently of the network loop. */
+        void startReader() {
+            if (flowBuffer == null) return;
+            reader = new Thread(() -> {
+                try {
+                    while (true) {
+                        byte[] chunk = flowBuffer.take();
+                        os.write(chunk);
+                        flowBuffer.release();
+                    }
+                } catch (InterruptedException ignored) {
+                } catch (IOException e) {
+                    writeError = e;
+                }
+            }, "app-reader");
+            reader.setDaemon(true);
+            reader.start();
+        }
+        void stopReader() throws InterruptedException {
+            if (reader == null) return;
+            reader.interrupt();
+            reader.join();
+        }
         ReceivedDatagram loop() throws Exception {
             long lastActivity = System.nanoTime();
             while (true) {
@@ -74,7 +103,7 @@ public class ReceiverEngine {
                 try {
                     d = channel.receive(POLL_MS);
                 } catch (SocketTimeoutException e) {
-                    drainOnce();
+                    if (writeError != null) throw writeError;
                     if ((System.nanoTime() - lastActivity) / 1_000_000L > IDLE_TIMEOUT_MS)
                         throw new IOException("CONNECTION_ERROR: sender idle for " + IDLE_TIMEOUT_MS + " ms");
                     continue;
@@ -105,7 +134,7 @@ public class ReceiverEngine {
                     case SR -> onSrData(d, p);
                     default -> onInOrderData(d, p);
                 }
-                drainOnce();
+                if (writeError != null) throw writeError;
             }
         }
         void onRawData(Packet p) {
@@ -116,11 +145,9 @@ public class ReceiverEngine {
             if (seq == expected) {
                 if (flowBuffer == null) {
                     os.write(p.getPayload());
-                } else if (flowBuffer.offer(p.getPayload())) {
-                    pendingInFlowBuffer += p.getPayload().length;
-                } else {
+                } else if (!flowBuffer.offer(p.getPayload())) {
                     System.out.println("[FLOW] receive buffer full -> Seq #" + (seq - base) + " not accepted, window = "
-                            + flowBuffer.getAvailableBytes());
+                            + flowBuffer.getAdvertisedWindow(Packet.DEFAULT_MSS));
                     sendAck(d, expected);
                     return;
                 }
@@ -139,8 +166,8 @@ public class ReceiverEngine {
         void onSrData(ReceivedDatagram d, Packet p) throws Exception {
             int seq = p.getSeqNum();
             if (seq >= reorder.getRcvBase() && !reorder.isInWindow(seq)) return;
-            sendAck(d, seq);
             if (reorder.isDuplicate(seq)) {
+                sendAck(d, seq);
                 System.out.println("[DUPLICATE] Seq #" + (seq - base) + " already received -> resent ACK #" + (seq - base) + ".");
                 return;
             }
@@ -152,9 +179,11 @@ public class ReceiverEngine {
                 deliverBlocking(chunk);
                 uniqueSegments++;
             }
+            sendAck(d, seq); // after delivery, so the advertised window is up to date
         }
         void sendAck(ReceivedDatagram to, int ackNum) throws IOException {
-            int window = flowBuffer == null ? DEFAULT_RWND_BYTES : flowBuffer.getAvailableBytes();
+            int window = flowBuffer == null
+                    ? DEFAULT_RWND_BYTES : flowBuffer.getAdvertisedWindow(Packet.DEFAULT_MSS);
             Packet ack = new Packet(0, ackNum, Packet.FLAG_ACK, window, null);
             channel.send(ack, to.senderAddr(), to.senderPort(), false);
         }
@@ -164,17 +193,8 @@ public class ReceiverEngine {
                 return;
             }
             while (!flowBuffer.offer(chunk)) {
-                drainOnce();
+                if (writeError != null) throw writeError;
                 Thread.sleep(2);
-            }
-            pendingInFlowBuffer += chunk.length;
-        }
-        void drainOnce() throws IOException {
-            if (flowBuffer == null) return;
-            byte[] chunk;
-            while ((chunk = flowBuffer.poll()) != null) {
-                os.write(chunk);
-                pendingInFlowBuffer -= chunk.length;
             }
         }
         void finish() throws Exception {
@@ -182,13 +202,9 @@ public class ReceiverEngine {
                 for (byte[] chunk : rawSegments.values()) os.write(chunk);
                 uniqueSegments = rawSegments.size();
             }
-            long deadline = System.nanoTime() + 30_000_000_000L;
-            while (flowBuffer != null && pendingInFlowBuffer > 0) {
-                drainOnce();
-                if (pendingInFlowBuffer <= 0) break;
-                if (System.nanoTime() > deadline) throw new IOException("flow buffer did not drain");
-                Thread.sleep(5);
-            }
+            if (flowBuffer != null && !flowBuffer.awaitEmpty(30_000))
+                throw new IOException("flow buffer did not drain");
+            if (writeError != null) throw writeError;
             os.flush();
         }
     }
