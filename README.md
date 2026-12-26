@@ -1,4 +1,3 @@
-[readme_md (1).md](https://github.com/user-attachments/files/36801175/readme_md.1.md)
 <div dir="rtl">
 
 # Mini-TCP: شبیه‌سازی لایه انتقال مطمئن بر بستر UDP (جاوا)
@@ -105,9 +104,9 @@ Mini-TCP/
 
 ## ۵. پیش‌نیازها و پیکربندی
 
-* **نسخه جاوا (SDK):** **JDK 23** (و یا JDK سازگار با JavaFX 23، به دلیل استفاده از `record`، Switch Expressions، `java.util.HexFormat` و کتابخانه **JavaFX**).
-* **وابستگی رابط گرافیکی:** **JavaFX SDK 23** (برای اجرای نسخه گرافیکی `GuiApp`؛ سایر بخش‌های شبکه‌سازی، CLI و رسم نمودار PNG صرفاً با کتابخانه استاندارد جاوا پیاده‌سازی شده‌اند).
-* **پیکربندی پارامترهای کانال:** پارامترهای کانال غیرمطمئن (`lossRate`، `corruptRate`، `delayMs` و `reorderRate`) در کلاس `ChannelConfig` اعتبارسنجی می‌شوند (`[0.0, 1.0]` برای نرخ خطاها و `>= 0` برای تأخیر) و به‌صورت پویا از طریق آرگومان‌های دستور `send` در کنسول `SenderMain` یا کنترل‌های رابط گرافیکی `GuiApp` تنظیم می‌شوند.
+- **نسخه جاوا (SDK):** **JDK 23** (و یا JDK سازگار با JavaFX 23، به دلیل استفاده از `record`، Switch Expressions، `java.util.HexFormat` و کتابخانه **JavaFX**).
+- **وابستگی رابط گرافیکی:** **JavaFX SDK 23** (برای اجرای نسخه گرافیکی `GuiApp`؛ سایر بخش‌های شبکه‌سازی، CLI و رسم نمودار PNG صرفاً با کتابخانه استاندارد جاوا پیاده‌سازی شده‌اند).
+- **پیکربندی پارامترهای کانال:** پارامترهای کانال غیرمطمئن (`lossRate`، `corruptRate`، `delayMs` و `reorderRate`) در کلاس `ChannelConfig` اعتبارسنجی می‌شوند (`[0.0, 1.0]` برای نرخ خطاها و `>= 0` برای تأخیر) و به‌صورت پویا از طریق آرگومان‌های دستور `send` در کنسول `SenderMain` یا کنترل‌های رابط گرافیکی `GuiApp` تنظیم می‌شوند.
 
 ## ۶. راهنمای گام‌به‌گام کامپایل و اجرا
 
@@ -202,8 +201,8 @@ java --module-path /path/to/javafx-sdk-23/lib --add-modules javafx.controls,java
 | عضو تیم | نام و نام خانوادگی | مسئولیت راهبری ماژول‌ها و قابلیت‌ها | فایل‌های کلیدی تحت مسئولیت |
 | :---: | :--- | :--- | :--- |
 | **نفر اول** | سحر سادات موسوی | لایه شبکه، قالب بسته و چک‌سام (**M1**)، کانال غیرمطمئن (**M2**)، مدیریت اتصال سه‌مرحله‌ای و چهارمرحله‌ای (**M3**) و کنترل جریان / ZWP (**B1**) | `Packet`, `ChecksumUtil`, `UnreliableChannel`, `ConnectionManager`, `FlowController`, `BoundedReceiveBuffer` |
-| **نفر دوم** | راحله واحدی | موتور گیرنده، پروتکل‌های `RAW` و `Stop-and-Wait` (**M4**)، پنجره لغزان `GBN` و تخمینگر `RTT/RTO` (**M5**) و پروتکل `Selective Repeat` به همراه بافر بازچینی (**B2**) | `TransferStrategy`, `RawSender`, `StopAndWaitSender`, `GbnSender`, `SelectiveRepeatSender`, `ReceiverEngine`, `ReorderBuffer`, `RttEstimator` |
-| **نفر سوم** | فاطمه افلاکی | کنترل ازدحام `TCP Reno` (**M6**)، مقایسه `Tahoe` و `Reno` (**B3**)، رسم نمودارها، داشبورد زنده و رابط‌های CLI/GUI (**B4**) | `CongestionController`, `TcpRenoController`, `TcpTahoeController`, `CwndPlotter`, `SenderMain`, `ReceiverMain`, `LiveDashboard`, `MetricsListener`, `GuiApp`, `Tap` |
+| **نفر دوم** | راحله واحدی | موتور گیرنده، پروتکل‌های `RAW` و `Stop-and-Wait` (**M4**)، پنجره لغزان `GBN` و تخمینگر `RTT/RTO` (**M5**)، پروتکل `Selective Repeat` به همراه بافر بازچینی (**B2**) و داشبورد زنده و رابط گرافیکی (**B4**) | `TransferStrategy`, `RawSender`, `StopAndWaitSender`, `GbnSender`, `SelectiveRepeatSender`, `ReceiverEngine`, `ReorderBuffer`, `RttEstimator`, `LiveDashboard`, `GuiApp`, `Tap` |
+| **نفر سوم** | فاطمه افلاکی | کنترل ازدحام `TCP Reno` (**M6**)، مقایسه `Tahoe` و `Reno` (**B3**)، رسم نمودارها و رابط کاربری متنی (CLI) | `CongestionController`, `TcpRenoController`, `TcpTahoeController`, `CwndPlotter`, `SenderMain`, `ReceiverMain`, `MetricsListener` |
 | **مشارکت جمعی** | تمامی اعضای تیم | طراحی قراردادهای `model`، رفع خطاهای یکپارچه‌سازی، اجرای سناریوهای تست شبکه و نگارش مستندات `README.md` | پکیج `model`، فایل‌های تست (`sample.bin`, `gui_sample.bin`) و `README.md` |
 
 </div>
